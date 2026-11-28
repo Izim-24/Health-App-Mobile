@@ -177,8 +177,13 @@ data class VitalMeasurement(
     val secondaryValue: Double? = null,
     val unit: String,
     val source: String = "MANUAL",
-    val recordedAt: LocalDateTime
+    val recordedAt: LocalDateTime,
+    /** For glucose: when it was measured relative to meals (null = not given). */
+    val context: GlucoseContext? = null
 )
+
+/** When a glucose reading was taken; decides which thresholds apply (see GlucoseCheck). */
+enum class GlucoseContext { FASTING, BEFORE_MEAL, AFTER_MEAL, BEDTIME, RANDOM }
 
 enum class VitalType { HEART_RATE, BLOOD_PRESSURE, GLUCOSE, OXYGEN_SATURATION, RESTING_HEART_RATE, BODY_TEMPERATURE, RESPIRATORY_RATE }
 
