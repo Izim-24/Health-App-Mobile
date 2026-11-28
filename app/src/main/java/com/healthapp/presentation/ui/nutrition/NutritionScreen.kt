@@ -114,7 +114,7 @@ fun NutritionScreen(navController: NavController, viewModel: NutritionViewModel 
             EmptyState(Illustration.MEALS, stringResource(R.string.meals_empty_title), stringResource(R.string.no_meals_today))
             if (!state.isLoading && state.yesterdayMeals > 0) {
                 SoftButton(pluralStringResource(R.plurals.copy_yesterday, state.yesterdayMeals, state.yesterdayMeals), viewModel::copyYesterday,
-                    HealthPalette.Orange, Modifier.fillMaxWidth().padding(top = 8.dp), icon = Icons.Rounded.ContentCopy)
+                    HealthPalette.Orange, Modifier.fillMaxWidth().padding(top = 8.dp), icon = Icons.Rounded.ContentCopy, enabled = !state.copying)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

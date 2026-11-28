@@ -155,18 +155,7 @@ class NutritionRepositoryImpl @Inject constructor(
     override suspend fun mealCount(userId: String, date: String): Int = mealDao.getMealsByDate(userId, date).size
 
     override suspend fun copyMeals(userId: String, from: String, to: String): Result<Int> = runCatching {
-        if (mealDao.getMealsByDate(userId, to).isNotEmpty()) return@runCatching 0
-        val source = mealDao.getMealsByDate(userId, from)
-        val now = java.time.LocalDateTime.now()
-        source.forEachIndexed { i, meal ->
-            val newId = java.util.UUID.randomUUID().toString()
-            // Items first: the meal list observes only the meals table.
-            mealItemDao.insertMealItems(mealItemDao.getMealItemsByMealId(meal.id).map {
-                it.copy(id = java.util.UUID.randomUUID().toString(), mealId = newId)
-            })
-            mealDao.insertMeal(meal.copy(id = newId, mealDate = to, createdAt = now.plusNanos(i.toLong()), imageUri = null))
-        }
-        source.size
+        mealDao.copyDay(userId, from, to, java.time.LocalDateTime.now())
     }
 
     override suspend fun addCustomFood(food: Food): Result<Food> = try {

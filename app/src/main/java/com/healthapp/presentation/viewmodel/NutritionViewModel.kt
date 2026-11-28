@@ -34,7 +34,8 @@ data class NutritionUiState(
     val foods: List<Food> = emptyList(),
     val recentFoods: List<com.healthapp.domain.model.RecentFood> = emptyList(),
     /** Meals logged yesterday, offered as "copy yesterday" while today is empty. */
-    val yesterdayMeals: Int = 0
+    val yesterdayMeals: Int = 0,
+    val copying: Boolean = false
 )
 
 @HiltViewModel
@@ -81,11 +82,17 @@ class NutritionViewModel @Inject constructor(
 
     /** Copies yesterday's meals to today (only while today is empty). */
     fun copyYesterday() {
-        if (_uiState.value.meals.isNotEmpty()) return
+        // The copied meals reach [meals] only after Room re-queries, so a second tap meanwhile must not copy again.
+        if (_uiState.value.meals.isNotEmpty() || _uiState.value.copying) return
+        _uiState.update { it.copy(copying = true) }
         viewModelScope.launch {
-            val accountId = accountManager.getCurrentAccountId()
-            repository.copyMeals(accountId, LocalDate.now().minusDays(1).toString(), LocalDate.now().toString())
-                .onFailure { e -> _uiState.update { it.copy(error = e.message?.let(UiText::Raw)) } }
+            try {
+                val accountId = accountManager.getCurrentAccountId()
+                repository.copyMeals(accountId, LocalDate.now().minusDays(1).toString(), LocalDate.now().toString())
+                    .onFailure { e -> _uiState.update { it.copy(error = e.message?.let(UiText::Raw)) } }
+            } finally {
+                _uiState.update { it.copy(copying = false) }
+            }
         }
     }
 

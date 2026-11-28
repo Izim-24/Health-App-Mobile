@@ -902,5 +902,5 @@
     <string name="month_none_done">None</string>
     <string name="month_day_cd">%2$d/%1$d: habits done %3$d/%4$d</string>
     <string name="chat_use_my_data">Use my last 7 days</string>
-    <string name="chat_use_my_data_sub">Sends averages (blood pressure, heart rate, sleep, steps…) so answers fit you. Never your name or notes.</string>
+    <string name="chat_use_my_data_sub">Sends a 7-day summary to the AI service: blood pressure, heart rate, glucose, weight, sleep, mood, medication taken, steps, water, food. Never your name or notes.</string>
 </resources>

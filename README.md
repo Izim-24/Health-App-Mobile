@@ -19,7 +19,7 @@
 - Theo dõi sức khỏe: nhập nhịp tim, huyết áp, đường huyết, cân nặng, giấc ngủ và hoạt động (chọn **thời điểm đo** hôm nay hoặc hôm qua, gõ giờ kiểu 7:30 / 7.30 / 7h30 / 0730). Đường huyết ghi **lúc đo** (lúc đói / trước ăn / sau ăn 2 giờ / trước ngủ / bất kỳ) và tự xếp mức thấp / bình thường / hơi cao / cao theo ngưỡng của thời điểm đó; lịch sử lọc theo loại chỉ số và có nút **Xem thêm**; xem lịch sử, biểu đồ theo ngày/tuần/tháng.
 - Thói quen: tạo và chỉnh mục tiêu, đánh dấu hoàn thành theo ngày; **lịch tháng** tô màu ngày xong hết / một phần / chưa làm. Sang ngày mới, trạng thái hoàn thành của ngày trước không còn áp dụng.
 - Nước uống: ghi và xóa lượt uống, tự đặt mục tiêu ml/ngày.
-- Dinh dưỡng: ghi bữa ăn và khẩu phần; **món ăn gần đây** chạm một lần để ghi lại (đúng khẩu phần lần trước), **chép bữa hôm qua** khi hôm nay chưa ghi. **Tìm món không phân biệt dấu** (`pho bo` = "Phở bò"), kết quả hiện ngay khi gõ, kể cả offline: có sẵn **42 món Việt** theo một khẩu phần thường gặp (cùng bảng giá trị với AI quét ảnh, là ước tính theo công thức phổ biến). Nhấn kính lúp để tra thêm sản phẩm đóng gói qua Open Food Facts (dữ liệu cộng đồng, cần đối chiếu nhãn).
+- Dinh dưỡng: ghi bữa ăn và khẩu phần; **món ăn gần đây**: chạm để mở sẵn món với khẩu phần lần trước, chọn bữa rồi lưu, **chép bữa hôm qua** khi hôm nay chưa ghi. **Tìm món không phân biệt dấu** (`pho bo` = "Phở bò"), kết quả hiện ngay khi gõ, kể cả offline: có sẵn **42 món Việt** theo một khẩu phần thường gặp (cùng bảng giá trị với AI quét ảnh, là ước tính theo công thức phổ biến). Nhấn kính lúp để tra thêm sản phẩm đóng gói qua Open Food Facts (dữ liệu cộng đồng, cần đối chiếu nhãn).
 - Sức khỏe tinh thần: check-in cảm xúc, mức căng thẳng, ghi chú riêng tư và bài tập thở ngắn. **Điều app nhận thấy**: so sánh tâm trạng sau những đêm ngủ < 6 giờ với ≥ 7 giờ, và ngày < 4.000 bước với ≥ 7.000 bước (30 ngày gần nhất, mỗi nhóm ≥ 3 ngày).
 - Hồ sơ: nhập tên, ngày sinh, giới tính, chiều cao, cân nặng và mức vận động. Nút **Tính mục tiêu calo & macro** ước tính BMR/TDEE theo công thức Mifflin–St Jeor và chia macro (đạm 1,6 g/kg, chất béo 30%), có gợi ý lượng nước. BMI chỉ tính khi có dữ liệu do người dùng nhập.
 - Nhắc nhở: tạo nhắc uống nước, vận động, bữa ăn, giấc ngủ, thói quen theo giờ và ngày trong tuần; bật/tắt, sửa, xóa. Lên lịch bằng WorkManager (giữ sau khi khởi động lại máy), cần quyền thông báo trên Android 13+.
@@ -50,12 +50,12 @@ Yêu cầu JDK 17 và Android SDK 35. Từ thư mục dự án:
 
 APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Kiểm thử (232 test):
+Kiểm thử (239 test):
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest          # 197 test JVM: domain, mapping, ViewModel, chuỗi vi/en khớp nhau
+.\gradlew.bat :app:testDebugUnitTest          # 203 test JVM: domain, mapping, ViewModel, chuỗi vi/en khớp nhau
 .\gradlew.bat :app:lintDebug                  # Android Lint: 0 lỗi
-.\gradlew.bat :app:connectedDebugAndroidTest  # 15 test trên emulator: migration Room (đến v7), hồi quy, tìm món offline, Compose UI
+.\gradlew.bat :app:connectedDebugAndroidTest  # 16 test trên emulator: migration Room (đến v7), hồi quy, tìm món offline, Compose UI
 cd server; npm test                          # 20 test backend
 ```
 

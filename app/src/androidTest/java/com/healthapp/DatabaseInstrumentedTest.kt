@@ -1,5 +1,6 @@
 package com.healthapp
 
+import kotlinx.coroutines.async
 import android.content.Context
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
@@ -111,6 +112,24 @@ class DatabaseInstrumentedTest {
         assertEquals(1, today.size)
         assertEquals(450, today.single().totalCalories)
         assertEquals(500, db.mealItemDao().getMealItemsByMealId(today.single().id).single().portionGrams)
+        db.close()
+    }
+
+    /** Two copies racing (double tap while another write runs): the transaction lets only one of them copy. */
+    @Test fun copyMeals_concurrentCalls_copyOnce() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java).build()
+        val t = java.time.LocalDateTime.of(2026, 11, 27, 7, 0)
+        (1..3).forEach { n ->
+            db.mealItemDao().insertMealItem(com.healthapp.data.local.entity.MealItemEntity("i$n", "m$n", "f1", 1.0, 100, 100, 1.0, 1.0, 1.0, 0.0, 0.0, 0))
+            db.mealDao().insertMeal(com.healthapp.data.local.entity.MealEntity("m$n", "acc", "LUNCH", "2026-11-27", 100, 1.0, 1.0, 1.0, 0.0, 0.0, 0, null, null, t, t))
+        }
+        val now = java.time.LocalDateTime.of(2026, 11, 28, 12, 0)
+        val copied: List<Int> = kotlinx.coroutines.coroutineScope {
+            (1..4).map { async(kotlinx.coroutines.Dispatchers.IO) { db.mealDao().copyDay("acc", "2026-11-27", "2026-11-28", now) } }
+                .map { it.await() }
+        }
+        assertEquals(3, copied.sum())
+        assertEquals(3, db.mealDao().getMealsByDate("acc", "2026-11-28").size)
         db.close()
     }
 

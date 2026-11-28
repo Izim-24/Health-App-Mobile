@@ -34,4 +34,14 @@ class GlucoseCheckTest {
         assertEquals(110.0, GlucoseCheck.toMgDl(110.0, "mg/dL"), 0.001)
         assertEquals(GlucoseLevel.HIGH, GlucoseCheck.level(GlucoseCheck.toMgDl(7.0, "mmol/L"), GlucoseContext.FASTING))
     }
+
+    @Test fun mmolAtThePublishedCutoffs() {
+        // Meters show 0.1 mmol/L; 11.1 × 18 = 199.8 must still be "high", like the published ≥ 11.1 mmol/L.
+        fun lvl(mmol: Double, c: GlucoseContext) = GlucoseCheck.level(GlucoseCheck.toMgDl(mmol, "mmol/L"), c)
+        assertEquals(GlucoseLevel.HIGH, lvl(11.1, GlucoseContext.AFTER_MEAL))
+        assertEquals(GlucoseLevel.ELEVATED, lvl(7.8, GlucoseContext.AFTER_MEAL))
+        assertEquals(GlucoseLevel.ELEVATED, lvl(5.6, GlucoseContext.FASTING))
+        assertEquals(GlucoseLevel.HIGH, lvl(7.0, GlucoseContext.FASTING))
+        assertEquals(GlucoseLevel.NORMAL, lvl(3.9, GlucoseContext.FASTING))
+    }
 }

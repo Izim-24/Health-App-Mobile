@@ -72,7 +72,7 @@ class DataManagementRepositoryImpl @Inject constructor(
         val acc = accountManager.getCurrentAccountId()
         // Rows keep their ids (so a second restore replaces instead of duplicating) but move to this phone's account.
         val rows = ImportRows(
-            profile = file!!.profile?.copy(accountId = acc),
+            profile = file!!.profile?.copy(accountId = acc)?.let { keepEmergencyCard(it, dao.profiles(acc).firstOrNull()) },
             habits = file.habits.orEmpty().map { it.copy(accountId = acc) },
             habitLogs = file.habitLogs.orEmpty(),
             foods = file.foods.orEmpty(),
@@ -123,6 +123,15 @@ class DataManagementRepositoryImpl @Inject constructor(
         const val FORMAT = "healthapp-export-v1"
         const val MENTAL_PREFS = "mental_health_private"
         const val WATER_PREFS = "water_goals"
+        /** Exports from before v7 have no emergency card; keep the one on this phone instead of blanking it. */
+        internal fun keepEmergencyCard(imported: UserProfileEntity, existing: UserProfileEntity?): UserProfileEntity = imported.copy(
+            bloodType = imported.bloodType ?: existing?.bloodType,
+            allergies = imported.allergies ?: existing?.allergies,
+            conditions = imported.conditions ?: existing?.conditions,
+            emergencyName = imported.emergencyName ?: existing?.emergencyName,
+            emergencyPhone = imported.emergencyPhone ?: existing?.emergencyPhone
+        )
+
         /** Reads export files; fields added in later versions are simply null in older files. */
         internal val READER = GsonBuilder()
             .registerTypeAdapter(LocalDateTime::class.java, JsonDeserializer { json, _, _ -> LocalDateTime.parse(json.asString) })

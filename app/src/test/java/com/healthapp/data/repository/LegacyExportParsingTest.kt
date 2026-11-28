@@ -19,4 +19,23 @@ class LegacyExportParsingTest {
         assertEquals(98.0, file.vitals!!.single().value, 0.0)
         assertNull(file.vitals!!.single().context)
     }
+
+    private fun profile(blood: String?, phone: String?) = com.healthapp.data.local.entity.UserProfileEntity(
+        "p", "a", "A", "1990-01-01", "MALE", 170, 65.0, "SEDENTARY", 2000, 100.0, 250.0, 60.0,
+        java.time.LocalDateTime.of(2026, 11, 1, 8, 0), java.time.LocalDateTime.of(2026, 11, 1, 8, 0),
+        bloodType = blood, emergencyName = phone?.let { "Lan" }, emergencyPhone = phone
+    )
+
+    @Test fun restoringAnOldExport_keepsTheEmergencyCardOnThePhone() {
+        val restored = DataManagementRepositoryImpl.keepEmergencyCard(profile(null, null), profile("O+", "0912345678"))
+        assertEquals("O+", restored.bloodType)
+        assertEquals("Lan", restored.emergencyName)
+        assertEquals("0912345678", restored.emergencyPhone)
+    }
+
+    @Test fun exportWithACard_winsOverThePhone() {
+        val restored = DataManagementRepositoryImpl.keepEmergencyCard(profile("A+", "0987654321"), profile("O+", "0912345678"))
+        assertEquals("A+", restored.bloodType)
+        assertEquals("0987654321", restored.emergencyPhone)
+    }
 }

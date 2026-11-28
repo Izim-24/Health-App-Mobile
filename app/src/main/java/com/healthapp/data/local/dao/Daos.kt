@@ -161,6 +161,29 @@ interface FoodDao {
 // Meal DAO
 @Dao
 interface MealDao {
+    @Query("SELECT * FROM meal_items WHERE mealId = :mealId")
+    suspend fun itemsOfMeal(mealId: String): List<MealItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertItemsOfMeal(items: List<MealItemEntity>)
+
+    /**
+     * Copies every meal of [from] (items first) to [to] in ONE transaction: the "is [to] empty?" check and the inserts
+     * can't interleave with another copy, and a failure leaves nothing half-copied. Returns the number copied (0 when
+     * [to] already has meals).
+     */
+    @Transaction
+    suspend fun copyDay(accountId: String, from: String, to: String, now: java.time.LocalDateTime): Int {
+        if (getMealsByDate(accountId, to).isNotEmpty()) return 0
+        val source = getMealsByDate(accountId, from)
+        source.forEachIndexed { i, meal ->
+            val newId = java.util.UUID.randomUUID().toString()
+            insertItemsOfMeal(itemsOfMeal(meal.id).map { it.copy(id = java.util.UUID.randomUUID().toString(), mealId = newId) })
+            insertMeal(meal.copy(id = newId, mealDate = to, createdAt = now.plusNanos(i.toLong()), updatedAt = now, imageUri = null))
+        }
+        return source.size
+    }
+
     @Query("SELECT * FROM meals WHERE accountId = :accountId ORDER BY createdAt DESC")
     fun observeMealsByAccountId(accountId: String): Flow<List<MealEntity>>
 

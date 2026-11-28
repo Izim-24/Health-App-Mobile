@@ -12,8 +12,12 @@ enum class GlucoseLevel { LOW, NORMAL, ELEVATED, HIGH }
 object GlucoseCheck {
     private const val MMOL_TO_MG_DL = 18.0
 
-    /** mmol/L values are converted; anything else is taken as mg/dL. */
-    fun toMgDl(value: Double, unit: String): Double = if (unit.contains("mmol", ignoreCase = true)) value * MMOL_TO_MG_DL else value
+    /**
+     * mmol/L values are converted and rounded to whole mg/dL, so readings at the published mmol/L cut-offs land on the
+     * same level (11.1 mmol/L = 199.8 → 200 = high); anything else is taken as mg/dL.
+     */
+    fun toMgDl(value: Double, unit: String): Double =
+        if (unit.contains("mmol", ignoreCase = true)) kotlin.math.round(value * MMOL_TO_MG_DL) else value
 
     fun level(mgDl: Double, context: GlucoseContext?): GlucoseLevel {
         if (mgDl < 70) return GlucoseLevel.LOW
