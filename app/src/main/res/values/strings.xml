@@ -868,4 +868,9 @@
     <string name="mood_insights_note">Quan sát từ 30 ngày gần đây, không phải nguyên nhân hay chẩn đoán.</string>
     <string name="mood_insight_short_sleep">Sau những đêm ngủ dưới 6 tiếng, %1$d%% số ngày bạn thấy mệt, buồn hoặc căng thẳng (so với %2$d%% khi ngủ từ 7 tiếng). Căng thẳng trung bình %3$s so với %4$s.</string>
     <string name="mood_insight_low_activity">Những ngày đi dưới 4.000 bước, %1$d%% số ngày bạn thấy mệt, buồn hoặc căng thẳng (so với %2$d%% ngày đi từ 7.000 bước). Căng thẳng trung bình %3$s so với %4$s.</string>
+    <string name="recent_foods">Ăn gần đây – chạm để ghi lại</string>
+    <string name="recent_food_chip">%1$s · %2$d g</string>
+    <plurals name="copy_yesterday">
+        <item quantity="other">Chép %1$d bữa của hôm qua</item>
+    </plurals>
 </resources>

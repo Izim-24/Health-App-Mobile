@@ -31,7 +31,10 @@ data class NutritionUiState(
     val error: UiText? = null,
     val meals: List<Meal> = emptyList(),
     val summary: NutritionSummary? = null,
-    val foods: List<Food> = emptyList()
+    val foods: List<Food> = emptyList(),
+    val recentFoods: List<com.healthapp.domain.model.RecentFood> = emptyList(),
+    /** Meals logged yesterday, offered as "copy yesterday" while today is empty. */
+    val yesterdayMeals: Int = 0
 )
 
 @HiltViewModel
@@ -65,7 +68,24 @@ class NutritionViewModel @Inject constructor(
             repository.observeMealsByDate(accountId, date).collect { meals ->
                 _uiState.update { it.copy(meals = meals, isLoading = false) }
                 refreshSummary(accountId, date)
+                refreshShortcuts(accountId)
             }
+        }
+    }
+
+    private suspend fun refreshShortcuts(accountId: String) {
+        val recent = runCatching { repository.recentFoods(accountId) }.getOrDefault(emptyList())
+        val yesterday = runCatching { repository.mealCount(accountId, LocalDate.now().minusDays(1).toString()) }.getOrDefault(0)
+        _uiState.update { it.copy(recentFoods = recent, yesterdayMeals = yesterday) }
+    }
+
+    /** Copies yesterday's meals to today (only while today is empty). */
+    fun copyYesterday() {
+        if (_uiState.value.meals.isNotEmpty()) return
+        viewModelScope.launch {
+            val accountId = accountManager.getCurrentAccountId()
+            repository.copyMeals(accountId, LocalDate.now().minusDays(1).toString(), LocalDate.now().toString())
+                .onFailure { e -> _uiState.update { it.copy(error = e.message?.let(UiText::Raw)) } }
         }
     }
 

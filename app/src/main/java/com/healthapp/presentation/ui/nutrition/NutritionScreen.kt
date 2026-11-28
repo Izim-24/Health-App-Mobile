@@ -1,5 +1,8 @@
 package com.healthapp.presentation.ui.nutrition
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -53,6 +56,7 @@ fun NutritionScreen(navController: NavController, viewModel: NutritionViewModel 
     var mealToDelete by remember { mutableStateOf<String?>(null) }
     var showCustomDialog by remember { mutableStateOf(false) }
     var preselectedFood by remember { mutableStateOf<Food?>(null) }
+    var preselectedGrams by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(HealthPalette.Background).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         ScreenHeader(stringResource(R.string.section_nutrition), stringResource(R.string.nutrition_header), subtitle = stringResource(R.string.nutrition_header_sub), accent = HealthPalette.Orange)
 
@@ -84,7 +88,21 @@ fun NutritionScreen(navController: NavController, viewModel: NutritionViewModel 
 
         Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.meals), style = MaterialTheme.typography.titleLarge, color = HealthPalette.Ink, modifier = Modifier.weight(1f))
-            SoftButton(stringResource(R.string.add_food), { preselectedFood = null; showAddDialog = true }, HealthPalette.Orange, icon = Icons.Rounded.Add)
+            SoftButton(stringResource(R.string.add_food), { preselectedFood = null; preselectedGrams = null; showAddDialog = true }, HealthPalette.Orange, icon = Icons.Rounded.Add)
+        }
+        if (state.recentFoods.isNotEmpty()) {
+            Text(stringResource(R.string.recent_foods), style = MaterialTheme.typography.labelMedium, color = HealthPalette.Muted)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.recentFoods.forEach { r ->
+                    androidx.compose.material3.AssistChip(
+                        onClick = { preselectedFood = r.food; preselectedGrams = r.portionGrams; showAddDialog = true },
+                        label = { Text(stringResource(R.string.recent_food_chip, r.food.name, r.portionGrams)) },
+                        leadingIcon = { Icon(Icons.Rounded.Add, null, Modifier.size(18.dp)) },
+                        shape = CircleShape
+                    )
+                }
+            }
         }
         mealToDelete?.let { id ->
             ConfirmDeleteDialog(
@@ -94,6 +112,10 @@ fun NutritionScreen(navController: NavController, viewModel: NutritionViewModel 
         }
         if (state.meals.isEmpty()) {
             EmptyState(Illustration.MEALS, stringResource(R.string.meals_empty_title), stringResource(R.string.no_meals_today))
+            if (!state.isLoading && state.yesterdayMeals > 0) {
+                SoftButton(pluralStringResource(R.plurals.copy_yesterday, state.yesterdayMeals, state.yesterdayMeals), viewModel::copyYesterday,
+                    HealthPalette.Orange, Modifier.fillMaxWidth().padding(top = 8.dp), icon = Icons.Rounded.ContentCopy)
+            }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MealType.entries.forEach { type ->
@@ -132,10 +154,11 @@ fun NutritionScreen(navController: NavController, viewModel: NutritionViewModel 
             foods = state.foods,
             isSearching = state.isSearchingFoods,
             initialFood = preselectedFood,
+            initialGrams = preselectedGrams,
             onSearch = viewModel::searchFoods,
             onFilter = viewModel::filterFoods,
             onDismiss = { showAddDialog = false; viewModel.filterFoods("") },
-            onAdd = { food, grams, type -> viewModel.addFood(food, grams, type); showAddDialog = false; preselectedFood = null; viewModel.filterFoods("") }
+            onAdd = { food, grams, type -> viewModel.addFood(food, grams, type); showAddDialog = false; preselectedFood = null; preselectedGrams = null; viewModel.filterFoods("") }
         )
     }
     if (showCustomDialog) CustomFoodDialog(onDismiss = { showCustomDialog = false }, onSave = { name, calories, protein, carbs, fat ->
@@ -206,10 +229,11 @@ private fun MealCard(meal: Meal, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun FoodAddDialog(foods: List<Food>, isSearching: Boolean, initialFood: Food?, onSearch: (String) -> Unit, onFilter: (String) -> Unit, onDismiss: () -> Unit, onAdd: (Food, Int, MealType) -> Unit) {
+private fun FoodAddDialog(foods: List<Food>, isSearching: Boolean, initialFood: Food?, initialGrams: Int? = null, onSearch: (String) -> Unit, onFilter: (String) -> Unit, onDismiss: () -> Unit, onAdd: (Food, Int, MealType) -> Unit) {
     var query by remember { mutableStateOf("") }
     var selectedFood by remember(initialFood?.id) { mutableStateOf(initialFood) }
-    var grams by remember(initialFood?.id) { mutableStateOf(initialFood?.servingSize?.toString() ?: "100") }
+    // A recent food starts at the portion eaten last time.
+    var grams by remember(initialFood?.id) { mutableStateOf((initialGrams ?: initialFood?.servingSize)?.toString() ?: "100") }
     var mealType by remember { mutableStateOf(MealType.SNACK) }
     AlertDialog(
         onDismissRequest = onDismiss,

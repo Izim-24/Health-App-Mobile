@@ -90,6 +90,9 @@ data class Food(
     val source: String = "INTEGRATED_LIBRARY"
 )
 
+/** A food eaten recently, with the portion used last time (for one-tap re-logging). */
+data class RecentFood(val food: Food, val portionGrams: Int)
+
 data class Meal(
     val id: String,
     val mealType: MealType,

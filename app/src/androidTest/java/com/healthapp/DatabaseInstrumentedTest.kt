@@ -94,6 +94,26 @@ class DatabaseInstrumentedTest {
      * Regression test: the meal list observes only the meals table, so a meal must become visible
      * together with its items (the bug showed "Bữa ăn · 0 g" right after saving).
      */
+    /** "Copy yesterday" copies meals with their items once; pressing it again does nothing. */
+    @Test fun copyMeals_copiesItemsOnce_neverDuplicates() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java).build()
+        val noNetwork = object : OpenFoodFactsApi {
+            override suspend fun searchProducts(query: String, simple: Int, action: String, json: Int, pageSize: Int, fields: String): OpenFoodFactsSearchResponse =
+                throw java.io.IOException("offline")
+        }
+        val repo = NutritionRepositoryImpl(db.foodDao(), db.mealDao(), db.mealItemDao(), db.userProfileDao(), noNetwork, com.healthapp.data.food.VietnameseFoodLibrary(context))
+        val t = java.time.LocalDateTime.of(2026, 11, 27, 7, 0)
+        db.mealItemDao().insertMealItem(com.healthapp.data.local.entity.MealItemEntity("i1", "m1", "f1", 1.0, 500, 450, 20.0, 60.0, 10.0, 2.0, 3.0, 800))
+        db.mealDao().insertMeal(com.healthapp.data.local.entity.MealEntity("m1", "acc", "BREAKFAST", "2026-11-27", 450, 20.0, 60.0, 10.0, 2.0, 3.0, 800, null, null, t, t))
+        assertEquals(1, repo.copyMeals("acc", "2026-11-27", "2026-11-28").getOrThrow())
+        assertEquals(0, repo.copyMeals("acc", "2026-11-27", "2026-11-28").getOrThrow())
+        val today = db.mealDao().getMealsByDate("acc", "2026-11-28")
+        assertEquals(1, today.size)
+        assertEquals(450, today.single().totalCalories)
+        assertEquals(500, db.mealItemDao().getMealItemsByMealId(today.single().id).single().portionGrams)
+        db.close()
+    }
+
     /** "pho bo" (no accents, no network) finds the built-in "Phở bò", sized as one bowl. */
     @Test fun searchFoods_findsBuiltInVietnameseDish_withoutAccentsOffline() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java).build()

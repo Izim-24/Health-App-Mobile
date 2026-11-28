@@ -889,4 +889,10 @@
     <string name="mood_insights_note">Observed over the last 30 days; not a cause or a diagnosis.</string>
     <string name="mood_insight_short_sleep">After nights under 6 hours, you felt tired, sad or stressed on %1$d%% of days (vs %2$d%% after 7 hours or more). Average stress %3$s vs %4$s.</string>
     <string name="mood_insight_low_activity">On days under 4,000 steps, you felt tired, sad or stressed %1$d%% of the time (vs %2$d%% on days with 7,000+). Average stress %3$s vs %4$s.</string>
+    <string name="recent_foods">Eaten recently – tap to log again</string>
+    <string name="recent_food_chip">%1$s · %2$d g</string>
+    <plurals name="copy_yesterday">
+        <item quantity="one">Copy yesterday\'s %1$d meal</item>
+        <item quantity="other">Copy yesterday\'s %1$d meals</item>
+    </plurals>
 </resources>

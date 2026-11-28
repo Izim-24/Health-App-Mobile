@@ -216,6 +216,10 @@ interface MealItemDao {
     @Query("SELECT * FROM meal_items WHERE mealId = :mealId")
     suspend fun getMealItemsByMealId(mealId: String): List<MealItemEntity>
 
+    /** Items of the account's newest meals, newest meal first. */
+    @Query("SELECT mi.* FROM meal_items mi JOIN meals m ON m.id = mi.mealId WHERE m.accountId = :accountId ORDER BY m.createdAt DESC LIMIT :limit")
+    suspend fun recentItems(accountId: String, limit: Int): List<MealItemEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMealItem(item: MealItemEntity)
 

@@ -145,6 +145,30 @@ class NutritionRepositoryImpl @Inject constructor(
         Result.failure(e)
     }
 
+    override suspend fun recentFoods(userId: String, limit: Int): List<com.healthapp.domain.model.RecentFood> {
+        val eaten = mealItemDao.recentItems(userId, limit * 6).mapNotNull { item ->
+            foodDao.getFoodById(item.foodId)?.toDomain()?.let { com.healthapp.domain.model.RecentFood(it, item.portionGrams) }
+        }
+        return com.healthapp.domain.usecase.RecentFoods.pick(eaten, limit)
+    }
+
+    override suspend fun mealCount(userId: String, date: String): Int = mealDao.getMealsByDate(userId, date).size
+
+    override suspend fun copyMeals(userId: String, from: String, to: String): Result<Int> = runCatching {
+        if (mealDao.getMealsByDate(userId, to).isNotEmpty()) return@runCatching 0
+        val source = mealDao.getMealsByDate(userId, from)
+        val now = java.time.LocalDateTime.now()
+        source.forEachIndexed { i, meal ->
+            val newId = java.util.UUID.randomUUID().toString()
+            // Items first: the meal list observes only the meals table.
+            mealItemDao.insertMealItems(mealItemDao.getMealItemsByMealId(meal.id).map {
+                it.copy(id = java.util.UUID.randomUUID().toString(), mealId = newId)
+            })
+            mealDao.insertMeal(meal.copy(id = newId, mealDate = to, createdAt = now.plusNanos(i.toLong()), imageUri = null))
+        }
+        source.size
+    }
+
     override suspend fun addCustomFood(food: Food): Result<Food> = try {
         val entity = food.toEntity()
         foodDao.insertFood(entity)

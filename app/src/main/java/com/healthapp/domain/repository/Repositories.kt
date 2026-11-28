@@ -30,6 +30,15 @@ interface NutritionRepository {
     /** Built-in dishes and stored foods (accent-insensitive); with [online], also Open Food Facts products. */
     suspend fun searchFoods(query: String, online: Boolean = true): Result<List<Food>>
     suspend fun addCustomFood(food: Food): Result<Food>
+    /** Foods from the newest logged meals (known foods only), each once, newest first. */
+    suspend fun recentFoods(userId: String, limit: Int = com.healthapp.domain.usecase.RecentFoods.LIMIT): List<com.healthapp.domain.model.RecentFood>
+    /** Meals logged on [date] (to offer "copy yesterday"). */
+    suspend fun mealCount(userId: String, date: String): Int
+    /**
+     * Copies every meal of [from] (with its items) to [to] with new ids; does nothing when [to] already has meals,
+     * so pressing it twice never duplicates. Returns how many meals were copied.
+     */
+    suspend fun copyMeals(userId: String, from: String, to: String): Result<Int>
     suspend fun seedDefaultFoods(): Result<Unit>
 }
 
