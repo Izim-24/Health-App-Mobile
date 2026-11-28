@@ -67,11 +67,26 @@ class DatabaseInstrumentedTest {
         }
     }
 
+    @Test fun migrate6To7_addsGlucoseContextAndEmergencyColumns_existingRowsNull() {
+        helper.createDatabase(dbName, 6).apply {
+            execSQL("INSERT INTO vital_logs (id, accountId, type, value, secondaryValue, unit, source, recordedAt) VALUES ('v1','acc','GLUCOSE',98.0,NULL,'mg/dL','MANUAL','2026-11-02T07:00')")
+            execSQL("INSERT INTO user_profiles (id, accountId, fullName, dateOfBirth, gender, height, weight, activityLevel, targetCalories, targetProtein, targetCarbs, targetFat, createdAt, updatedAt) VALUES ('p1','acc','A','1990-01-01','MALE',170,65.0,'SEDENTARY',2000,100.0,250.0,60.0,'2026-11-01T08:00','2026-11-01T08:00')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 7, true, HealthDatabase.MIGRATION_6_7)
+        db.query("SELECT value, context FROM vital_logs WHERE id = 'v1'").use { c ->
+            assertTrue(c.moveToFirst()); assertEquals(98.0, c.getDouble(0), 0.0); assertTrue(c.isNull(1))
+        }
+        db.query("SELECT fullName, bloodType, allergies, conditions, emergencyName, emergencyPhone FROM user_profiles WHERE id = 'p1'").use { c ->
+            assertTrue(c.moveToFirst()); assertEquals("A", c.getString(0)); (1..5).forEach { assertTrue(c.isNull(it)) }
+        }
+    }
+
     /** The app opens an old v4 file through the full migration chain without falling back to destroying data. */
     @Test fun appDatabaseOpensFromV4WithAllMigrations() {
         helper.createDatabase(dbName, 4).close()
         val db = Room.databaseBuilder(context, HealthDatabase::class.java, dbName).addMigrations(*HealthDatabase.ALL_MIGRATIONS).build()
-        db.openHelper.writableDatabase.query("PRAGMA user_version").use { c -> c.moveToFirst(); assertEquals(6, c.getInt(0)) }
+        db.openHelper.writableDatabase.query("PRAGMA user_version").use { c -> c.moveToFirst(); assertEquals(7, c.getInt(0)) }
         db.close()
     }
 

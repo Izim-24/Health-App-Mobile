@@ -61,13 +61,10 @@ class DataManagementRepositoryImpl @Inject constructor(
         File(dir, "health-export-$stamp.json").apply { writeText(gson.toJson(payload)) }
     }
 
-    private val reader = GsonBuilder()
-        .registerTypeAdapter(LocalDateTime::class.java, JsonDeserializer { json, _, _ -> LocalDateTime.parse(json.asString) })
-        .create()
 
     override suspend fun importFromJson(json: String): Result<Int> = runCatching {
         val file = try {
-            reader.fromJson(json, BackupFile::class.java)
+            READER.fromJson(json, BackupFile::class.java)
         } catch (e: Exception) {
             null
         }
@@ -126,6 +123,10 @@ class DataManagementRepositoryImpl @Inject constructor(
         const val FORMAT = "healthapp-export-v1"
         const val MENTAL_PREFS = "mental_health_private"
         const val WATER_PREFS = "water_goals"
+        /** Reads export files; fields added in later versions are simply null in older files. */
+        internal val READER = GsonBuilder()
+            .registerTypeAdapter(LocalDateTime::class.java, JsonDeserializer { json, _, _ -> LocalDateTime.parse(json.asString) })
+            .create()
     }
 }
 

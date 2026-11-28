@@ -38,7 +38,8 @@ class VitalRepositoryImpl @Inject constructor(private val dao: VitalLogDao) : Vi
         secondaryValue = secondaryValue,
         unit = unit,
         source = source,
-        recordedAt = recordedAt
+        recordedAt = recordedAt,
+        context = context?.name
     )
 
     /** Null for a type this version doesn't know (the row is skipped, not shown as something else). */
@@ -50,6 +51,7 @@ class VitalRepositoryImpl @Inject constructor(private val dao: VitalLogDao) : Vi
         secondaryValue = secondaryValue,
         unit = unit,
         source = source,
-        recordedAt = recordedAt
+        recordedAt = recordedAt,
+        context = com.healthapp.data.local.enumOrNull<com.healthapp.domain.model.GlucoseContext>(context)
     ) }
 }

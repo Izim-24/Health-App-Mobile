@@ -18,6 +18,15 @@ data class HealthProfile(
 )
 
 /** Aggregates for the Reports screen over a date range. */
+/** The emergency card: free text the user enters, shown to first responders. Empty = not filled in. */
+data class EmergencyInfo(
+    val bloodType: String = "",
+    val allergies: String = "",
+    val conditions: String = "",
+    val contactName: String = "",
+    val contactPhone: String = ""
+)
+
 data class PeriodReport(
     val start: LocalDate,
     val end: LocalDate,

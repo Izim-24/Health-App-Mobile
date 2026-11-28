@@ -28,7 +28,7 @@ import com.healthapp.data.local.entity.*
         MedicationLogEntity::class,
         MoodEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -135,6 +135,16 @@ abstract class HealthDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        /** v7: glucose context on vital readings and the emergency card on the profile (all nullable, existing rows null). */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE vital_logs ADD COLUMN context TEXT")
+                listOf("bloodType", "allergies", "conditions", "emergencyName", "emergencyPhone").forEach {
+                    database.execSQL("ALTER TABLE user_profiles ADD COLUMN $it TEXT")
+                }
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
     }
 }

@@ -29,6 +29,12 @@ interface ProfileRepository {
     suspend fun saveProfile(accountId: String, profile: HealthProfile)
 }
 
+/** The emergency card, kept on the profile row (so exports carry it). */
+interface EmergencyRepository {
+    suspend fun getEmergency(accountId: String): com.healthapp.domain.model.EmergencyInfo
+    suspend fun saveEmergency(accountId: String, info: com.healthapp.domain.model.EmergencyInfo)
+}
+
 interface ReportRepository {
     /** Averages over the days in [start]..[end] that have data (days with no entries are not counted as zero). */
     suspend fun periodReport(accountId: String, start: LocalDate, end: LocalDate): PeriodReport

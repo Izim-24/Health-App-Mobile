@@ -31,7 +31,13 @@ data class UserProfileEntity(
     val targetCarbs: Double,
     val targetFat: Double,
     val createdAt: LocalDateTime,
-    val updatedAt: LocalDateTime
+    val updatedAt: LocalDateTime,
+    // v7: emergency card (all optional; shown to first responders, never sent anywhere)
+    val bloodType: String? = null,
+    val allergies: String? = null,
+    val conditions: String? = null,
+    val emergencyName: String? = null,
+    val emergencyPhone: String? = null
 )
 
 @Entity(tableName = "habits")
@@ -171,7 +177,9 @@ data class VitalLogEntity(
     val secondaryValue: Double?,
     val unit: String,
     val source: String,
-    val recordedAt: LocalDateTime
+    val recordedAt: LocalDateTime,
+    /** v7: glucose measurement context (GlucoseContext name), null when not given. */
+    val context: String? = null
 )
 
 @Entity(tableName = "reminders")
