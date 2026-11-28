@@ -863,4 +863,9 @@
     <string name="emergency_edit">Sửa thông tin</string>
     <string name="emergency_save">Lưu thẻ</string>
     <string name="err_emergency_phone">Số điện thoại chỉ gồm chữ số (có thể có +, dấu cách), từ 3 đến 15 số.</string>
+    <string name="mood_insights_title">Điều app nhận thấy</string>
+    <string name="mood_insights_empty">Ghi tâm trạng đều đặn vài tuần (cùng giấc ngủ, bước chân) để thấy chúng liên quan thế nào.</string>
+    <string name="mood_insights_note">Quan sát từ 30 ngày gần đây, không phải nguyên nhân hay chẩn đoán.</string>
+    <string name="mood_insight_short_sleep">Sau những đêm ngủ dưới 6 tiếng, %1$d%% số ngày bạn thấy mệt, buồn hoặc căng thẳng (so với %2$d%% khi ngủ từ 7 tiếng). Căng thẳng trung bình %3$s so với %4$s.</string>
+    <string name="mood_insight_low_activity">Những ngày đi dưới 4.000 bước, %1$d%% số ngày bạn thấy mệt, buồn hoặc căng thẳng (so với %2$d%% ngày đi từ 7.000 bước). Căng thẳng trung bình %3$s so với %4$s.</string>
 </resources>

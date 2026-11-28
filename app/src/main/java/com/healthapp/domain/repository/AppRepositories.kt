@@ -35,6 +35,15 @@ interface EmergencyRepository {
     suspend fun saveEmergency(accountId: String, info: com.healthapp.domain.model.EmergencyInfo)
 }
 
+/** Per-day totals of the current account, for patterns (mood insights) and the AI chat summary. */
+interface DailyTotalsRepository {
+    /** Minutes of sleep for the night that ended on each date (the longest record when a night was logged twice). */
+    suspend fun sleepMinutesByDate(from: LocalDate, to: LocalDate): Map<LocalDate, Int>
+    /** Total steps per date; dates without step data are absent. */
+    suspend fun stepsByDate(from: LocalDate, to: LocalDate): Map<LocalDate, Int>
+    suspend fun waterMlByDate(from: LocalDate, to: LocalDate): Map<LocalDate, Int>
+}
+
 interface ReportRepository {
     /** Averages over the days in [start]..[end] that have data (days with no entries are not counted as zero). */
     suspend fun periodReport(accountId: String, start: LocalDate, end: LocalDate): PeriodReport

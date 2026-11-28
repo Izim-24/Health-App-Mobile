@@ -1,5 +1,15 @@
 package com.healthapp.presentation.ui.mental
 
+import com.healthapp.presentation.ui.text.text
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Bedtime
 import com.healthapp.presentation.ui.theme.Illustration
 import com.healthapp.presentation.ui.theme.IllustrationImage
 import com.healthapp.presentation.ui.text.*
@@ -184,6 +194,26 @@ fun MentalHealthScreen(viewModel: MentalHealthViewModel = hiltViewModel()) {
             }
         }
 
+        SectionHeader(stringResource(R.string.mood_insights_title), modifier = Modifier.padding(top = 18.dp))
+        com.healthapp.presentation.ui.components.AppCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (state.insights.isEmpty()) {
+                    Text(stringResource(R.string.mood_insights_empty), style = MaterialTheme.typography.bodyMedium, color = HealthPalette.Muted)
+                } else state.insights.forEach { insight ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        com.healthapp.presentation.ui.components.IconBadge(
+                            if (insight.kind == com.healthapp.domain.usecase.MoodInsightKind.SHORT_SLEEP) Icons.Rounded.Bedtime
+                            else Icons.AutoMirrored.Rounded.DirectionsWalk,
+                            if (insight.kind == com.healthapp.domain.usecase.MoodInsightKind.SHORT_SLEEP) HealthPalette.Violet else HealthPalette.Orange,
+                            size = 34.dp
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(insight.text(), style = MaterialTheme.typography.bodyMedium, color = HealthPalette.Ink)
+                    }
+                }
+                Text(stringResource(R.string.mood_insights_note), style = MaterialTheme.typography.bodySmall, color = HealthPalette.Muted)
+            }
+        }
         SectionHeader(stringResource(R.string.recent_journal), modifier = Modifier.padding(top = 18.dp))
         if (entries.isEmpty()) {
             EmptyState(Illustration.JOURNAL, stringResource(R.string.journal_empty_title), stringResource(R.string.no_checkins))

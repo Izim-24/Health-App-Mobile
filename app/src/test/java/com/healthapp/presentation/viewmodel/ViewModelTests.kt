@@ -50,6 +50,14 @@ private class FakeMoods : MoodRepository {
     }
 }
 
+private class FakeTotals(
+    val sleep: Map<LocalDate, Int> = emptyMap(), val steps: Map<LocalDate, Int> = emptyMap()
+) : com.healthapp.domain.repository.DailyTotalsRepository {
+    override suspend fun sleepMinutesByDate(from: LocalDate, to: LocalDate) = sleep
+    override suspend fun stepsByDate(from: LocalDate, to: LocalDate) = steps
+    override suspend fun waterMlByDate(from: LocalDate, to: LocalDate) = emptyMap<LocalDate, Int>()
+}
+
 private class FakeReports : ReportRepository {
     var lastRange: Pair<LocalDate, LocalDate>? = null
     override suspend fun periodReport(accountId: String, start: LocalDate, end: LocalDate): PeriodReport {
@@ -139,7 +147,7 @@ class ViewModelTests {
     // ---------------- Mental health ----------------
 
     @Test fun mood_saveShowsTodayAndConfirmation_editingClearsIt() {
-        val vm = MentalHealthViewModel(FakeMoods())
+        val vm = MentalHealthViewModel(FakeMoods(), FakeTotals())
         assertNull(vm.state.value.today)
         vm.save("Vui", 3, "  đi dạo  ")
         val today = vm.state.value.today!!
@@ -151,7 +159,7 @@ class ViewModelTests {
     }
 
     @Test fun mood_secondSaveSameDayReplacesFirst() {
-        val vm = MentalHealthViewModel(FakeMoods())
+        val vm = MentalHealthViewModel(FakeMoods(), FakeTotals())
         vm.save("Mệt", 6, "")
         vm.save("Bình yên", 2, "")
         assertEquals(1, vm.state.value.entries.size)
@@ -159,10 +167,20 @@ class ViewModelTests {
     }
 
     @Test fun mood_invalidSaveSurfacesError() {
-        val vm = MentalHealthViewModel(FakeMoods())
+        val vm = MentalHealthViewModel(FakeMoods(), FakeTotals())
         vm.save("", 3, "")
         assertEquals(com.healthapp.presentation.ui.text.UiText.Raw("Chọn một cảm xúc."), vm.state.value.error)
         assertTrue(vm.state.value.entries.isEmpty())
+    }
+
+    @Test fun mood_insightShown_whenShortSleepDaysAreWorse() {
+        val today = LocalDate.now()
+        val moods = FakeMoods()
+        (1..3).forEach { moods.rows.value = moods.rows.value + (today.minusDays(it.toLong()) to MoodEntry(today.minusDays(it.toLong()), "Mệt", 7, "")) }
+        (4..6).forEach { moods.rows.value = moods.rows.value + (today.minusDays(it.toLong()) to MoodEntry(today.minusDays(it.toLong()), "Vui", 2, "")) }
+        val sleep = (1..3).associate { today.minusDays(it.toLong()) to 300 } + (4..6).associate { today.minusDays(it.toLong()) to 480 }
+        val vm = MentalHealthViewModel(moods, FakeTotals(sleep = sleep))
+        assertEquals(listOf(com.healthapp.domain.usecase.MoodInsightKind.SHORT_SLEEP), vm.state.value.insights.map { it.kind })
     }
 
     // ---------------- Reports ----------------

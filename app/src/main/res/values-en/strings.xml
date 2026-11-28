@@ -884,4 +884,9 @@
     <string name="emergency_edit">Edit</string>
     <string name="emergency_save">Save card</string>
     <string name="err_emergency_phone">Phone numbers use digits only (+ and spaces allowed), 3 to 15 digits.</string>
+    <string name="mood_insights_title">What the app noticed</string>
+    <string name="mood_insights_empty">Check in for a few weeks (with sleep and steps logged) to see how they relate.</string>
+    <string name="mood_insights_note">Observed over the last 30 days; not a cause or a diagnosis.</string>
+    <string name="mood_insight_short_sleep">After nights under 6 hours, you felt tired, sad or stressed on %1$d%% of days (vs %2$d%% after 7 hours or more). Average stress %3$s vs %4$s.</string>
+    <string name="mood_insight_low_activity">On days under 4,000 steps, you felt tired, sad or stressed %1$d%% of the time (vs %2$d%% on days with 7,000+). Average stress %3$s vs %4$s.</string>
 </resources>

@@ -224,3 +224,16 @@ fun com.healthapp.domain.usecase.GlucoseLevel.labelRes(): Int = when (this) {
     com.healthapp.domain.usecase.GlucoseLevel.ELEVATED -> R.string.glucose_level_elevated
     com.healthapp.domain.usecase.GlucoseLevel.HIGH -> R.string.glucose_level_high
 }
+
+/** One sentence per mood pattern; numbers come from [com.healthapp.domain.usecase.MoodInsights]. */
+@Composable
+fun com.healthapp.domain.usecase.MoodInsight.text(): String {
+    val stressA = "%.1f".format(currentLocale(), stressA)
+    val stressB = "%.1f".format(currentLocale(), stressB)
+    return when (kind) {
+        com.healthapp.domain.usecase.MoodInsightKind.SHORT_SLEEP ->
+            stringResource(R.string.mood_insight_short_sleep, negativePctA, negativePctB, stressA, stressB)
+        com.healthapp.domain.usecase.MoodInsightKind.LOW_ACTIVITY ->
+            stringResource(R.string.mood_insight_low_activity, negativePctA, negativePctB, stressA, stressB)
+    }
+}

@@ -19,14 +19,17 @@ data class MentalHealthUiState(
     val loading: Boolean = true,
     val entries: List<MoodEntry> = emptyList(),
     val savedToday: Boolean = false,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** Patterns between mood and sleep / steps over the last 30 days. */
+    val insights: List<com.healthapp.domain.usecase.MoodInsight> = emptyList()
 ) {
     val today: MoodEntry? get() = entries.firstOrNull { it.date == LocalDate.now() }
 }
 
 @HiltViewModel
 class MentalHealthViewModel @Inject constructor(
-    private val repository: MoodRepository
+    private val repository: MoodRepository,
+    private val totals: com.healthapp.domain.repository.DailyTotalsRepository
 ) : ViewModel() {
     private val mutable = MutableStateFlow(MentalHealthUiState())
     val state = mutable.asStateFlow()
@@ -35,7 +38,17 @@ class MentalHealthViewModel @Inject constructor(
         viewModelScope.launch {
             repository.observeEntries()
                 .catch { e -> mutable.update { it.copy(loading = false, error = e.message?.let(UiText::Raw)) } }
-                .collect { list -> mutable.update { it.copy(loading = false, entries = list) } }
+                .collect { list ->
+                    mutable.update { it.copy(loading = false, entries = list) }
+                    val insights = runCatching {
+                        val today = LocalDate.now()
+                        val from = today.minusDays(com.healthapp.domain.usecase.MoodInsights.WINDOW_DAYS.toLong())
+                        com.healthapp.domain.usecase.MoodInsights.insights(
+                            list, totals.sleepMinutesByDate(from, today), totals.stepsByDate(from, today), today
+                        )
+                    }.getOrDefault(emptyList())
+                    mutable.update { it.copy(insights = insights) }
+                }
         }
     }
 
