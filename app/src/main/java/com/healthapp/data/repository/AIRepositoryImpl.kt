@@ -12,7 +12,8 @@ import javax.inject.Inject
 /** AI requests must go through a server that owns the provider key. */
 class AIRepositoryImpl @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: Context,
-    private val aiBackendApi: AiBackendApi
+    private val aiBackendApi: AiBackendApi,
+    private val reports: com.healthapp.domain.repository.ReportRepository
 ) : AIRepository {
     private val conversations = mutableMapOf<String, List<ChatMessageDto>>()
 
@@ -96,12 +97,16 @@ class AIRepositoryImpl @Inject constructor(
     }
 
 
-    override suspend fun chatWithAssistant(userId: String, query: String): Result<String> = runCatching {
+    override suspend fun chatWithAssistant(userId: String, query: String, useMyData: Boolean): Result<String> = runCatching {
         require(query.isNotBlank() && query.length <= 2000) { str(R.string.err_question_length) }
         val history = conversations[userId].orEmpty().takeLast(10)
         val next = history + ChatMessageDto("user", query.trim())
         val response = try {
-            aiBackendApi.chat(ChatRequestDto(next, lang()))
+            val context = if (!useMyData) null else runCatching {
+                val today = java.time.LocalDate.now()
+                ChatContextBuilder.build(reports.periodReport(userId, today.minusDays(6), today)).ifBlank { null }
+            }.getOrNull()
+            aiBackendApi.chat(ChatRequestDto(next, lang(), context))
         } catch (e: retrofit2.HttpException) {
             throw IllegalStateException(backendError(e))
         }

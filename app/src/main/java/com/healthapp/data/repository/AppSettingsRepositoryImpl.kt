@@ -24,11 +24,13 @@ class AppSettingsRepositoryImpl @Inject constructor(
 ) : AppSettingsRepository {
     private val onboardingKey = booleanPreferencesKey("onboarding_done")
     private val themeKey = stringPreferencesKey("theme_mode")
+    private val chatDataKey = booleanPreferencesKey("chat_uses_my_data")
 
     override val settings: Flow<AppSettings> = context.appSettingsStore.data.map { p ->
         AppSettings(
             onboardingDone = p[onboardingKey] ?: false,
-            themeMode = p[themeKey]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
+            themeMode = p[themeKey]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
+            chatUsesMyData = p[chatDataKey] ?: false
         )
     }
 
@@ -38,5 +40,9 @@ class AppSettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         context.appSettingsStore.edit { it[themeKey] = mode.name }
+    }
+
+    override suspend fun setChatUsesMyData(enabled: Boolean) {
+        context.appSettingsStore.edit { it[chatDataKey] = enabled }
     }
 }

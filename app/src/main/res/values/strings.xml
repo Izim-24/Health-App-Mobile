@@ -879,4 +879,6 @@
     <string name="month_some_done">Một phần</string>
     <string name="month_none_done">Chưa làm</string>
     <string name="month_day_cd">Ngày %1$d/%2$d: %3$d/%4$d thói quen</string>
+    <string name="chat_use_my_data">Dùng số liệu 7 ngày của tôi</string>
+    <string name="chat_use_my_data_sub">Gửi kèm số trung bình (huyết áp, nhịp tim, giấc ngủ, bước chân…) để AI trả lời sát hơn. Không gửi tên hay ghi chú.</string>
 </resources>

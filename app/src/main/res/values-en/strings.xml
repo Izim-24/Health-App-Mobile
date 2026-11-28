@@ -901,4 +901,6 @@
     <string name="month_some_done">Some</string>
     <string name="month_none_done">None</string>
     <string name="month_day_cd">%2$d/%1$d: %3$d of %4$d habits</string>
+    <string name="chat_use_my_data">Use my last 7 days</string>
+    <string name="chat_use_my_data_sub">Sends averages (blood pressure, heart rate, sleep, steps…) so answers fit you. Never your name or notes.</string>
 </resources>

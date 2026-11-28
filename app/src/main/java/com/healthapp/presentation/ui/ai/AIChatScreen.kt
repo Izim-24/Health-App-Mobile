@@ -1,5 +1,8 @@
 package com.healthapp.presentation.ui.ai
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
 import com.healthapp.presentation.ui.theme.Illustration
 import com.healthapp.presentation.ui.theme.IllustrationImage
 import com.healthapp.presentation.ui.text.*
@@ -44,6 +47,18 @@ fun AIChatScreen(onBack: () -> Unit = {}, viewModel: AIChatViewModel = hiltViewM
         topBar = { BackTopBar(stringResource(R.string.quick_ai), onBack) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp)) {
+            // Off by default: only with the user's consent does a 7-day summary (averages, no name/notes) go with questions.
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .toggleable(value = state.useMyData, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = viewModel::setUseMyData),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.chat_use_my_data), style = MaterialTheme.typography.titleSmall, color = HealthPalette.Ink)
+                    Text(stringResource(R.string.chat_use_my_data_sub), style = MaterialTheme.typography.bodySmall, color = HealthPalette.Muted)
+                }
+                androidx.compose.material3.Switch(checked = state.useMyData, onCheckedChange = null)
+            }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                 if (state.messages.isEmpty()) item {
                     IllustrationImage(Illustration.CHAT, Modifier.fillMaxWidth().height(120.dp))

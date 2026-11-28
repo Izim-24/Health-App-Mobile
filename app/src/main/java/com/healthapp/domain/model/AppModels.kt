@@ -91,5 +91,7 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class AppSettings(
     val onboardingDone: Boolean = false,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Send a 7-day summary with AI chat questions (off until the user turns it on). */
+    val chatUsesMyData: Boolean = false
 )

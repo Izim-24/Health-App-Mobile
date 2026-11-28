@@ -99,6 +99,7 @@ interface ReminderRepository {
 
 interface AIRepository {
     suspend fun analyzeFoodImage(imageUri: String): Result<AIFoodAnalysis>
-    suspend fun chatWithAssistant(userId: String, query: String): Result<String>
+    /** With [useMyData], a summary of the last 7 days (averages only) goes with the question. */
+    suspend fun chatWithAssistant(userId: String, query: String, useMyData: Boolean = false): Result<String>
 }
 

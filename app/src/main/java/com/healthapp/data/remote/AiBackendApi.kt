@@ -6,7 +6,8 @@ import retrofit2.http.POST
 
 data class ChatMessageDto(val role: String, val content: String)
 /** [lang] ("vi"/"en") is the app language; the backend answers in it. */
-data class ChatRequestDto(val messages: List<ChatMessageDto>, val lang: String = "vi")
+/** [context]: the user's opt-in 7-day summary (null = not shared; Gson leaves it out). */
+data class ChatRequestDto(val messages: List<ChatMessageDto>, val lang: String = "vi", val context: String? = null)
 data class ChatResponseDto(val answer: String)
 
 data class FoodImageRequestDto(val image: String, val mimeType: String, val lang: String = "vi")

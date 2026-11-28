@@ -264,3 +264,50 @@ test('errors carry a stable code the app can translate', async () => {
   assert.equal(r.status, 503);
   assert.equal((await r.json()).code, 'not_configured');
 });
+
+/** A fresh server per test: the shared one has used up its 10-requests-per-minute limit by now. */
+async function chatServer(provider) {
+  const seen = [];
+  const srv = createServer({ provider, mock: false, fetchImpl: async (_url, options) => {
+    const body = JSON.parse(options.body);
+    seen.push(provider.name === 'gemini' ? body.systemInstruction.parts[0].text : body.instructions);
+    return new Response(JSON.stringify(provider.name === 'gemini'
+      ? { candidates: [{ content: { parts: [{ text: 'ok' }] } }] }
+      : { output: [{ content: [{ type: 'output_text', text: 'ok' }] }] }), { status: 200 });
+  } });
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+  after(() => srv.close());   // also when an assertion fails, so the run never hangs
+  const chat = async (body) => {
+    const r = await fetch(`http://127.0.0.1:${srv.address().port}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    await r.text();
+    return r.status;
+  };
+  return { seen, chat, close: () => srv.close() };
+}
+
+test('chat context: the user-shared 7-day summary reaches the system prompt (OpenAI and Gemini)', async () => {
+  const context = 'Blood pressure: avg 121/80 mmHg over 7 readings';
+  const messages = [{ role: 'user', content: 'Huyết áp tuần này của tôi thế nào?' }];
+  const openai = await chatServer({ name: 'openai', apiKey: 'k', model: 'm' });
+  assert.equal(await openai.chat({ messages, context }), 200);
+  openai.close();
+  assert.match(openai.seen[0], /avg 121\/80 mmHg/);
+  assert.match(openai.seen[0], /đồng ý chia sẻ/);
+
+  const gemini = await chatServer({ name: 'gemini', apiKey: 'g', model: 'm' });
+  assert.equal(await gemini.chat({ messages, lang: 'en', context }), 200);
+  gemini.close();
+  assert.match(gemini.seen[0], /avg 121\/80 mmHg/);
+  assert.match(gemini.seen[0], /chose to share/);
+});
+
+test('chat context: absent means the prompt is unchanged; bad context is rejected before upstream', async () => {
+  const srv = await chatServer({ name: 'openai', apiKey: 'k', model: 'm' });
+  const messages = [{ role: 'user', content: 'Hi' }];
+  assert.equal(await srv.chat({ messages }), 200);
+  assert.doesNotMatch(srv.seen[0], /đồng ý chia sẻ/);
+  assert.equal(await srv.chat({ messages, context: 42 }), 400);
+  assert.equal(await srv.chat({ messages, context: 'x'.repeat(1501) }), 400);
+  srv.close();
+  assert.equal(srv.seen.length, 1);   // the rejected requests never reached the model
+});

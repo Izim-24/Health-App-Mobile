@@ -20,6 +20,22 @@ const instructionsEn = `You are an assistant that gives health information in En
 /** The app sends its UI language ("vi" default, or "en"); answers and food names follow it. */
 export const langOf = (v) => (v === 'en' ? 'en' : 'vi');
 const chatInstructions = (lang) => (lang === 'en' ? instructionsEn : instructionsVi);
+
+/** Longest 7-day summary the app may attach (it sends averages only, no names or notes). */
+export const MAX_CONTEXT = 1500;
+/** The summary the user chose to share, appended to the system prompt; absent = prompt unchanged. */
+const contextBlock = (lang, context) => {
+  if (!context) return '';
+  return lang === 'en'
+    ? `
+
+The user chose to share this summary of their last 7 days from the app's own log (their data, for reference). You may use it when answering; still do not diagnose:
+${context}`
+    : `
+
+Người dùng đã đồng ý chia sẻ bản tóm tắt 7 ngày gần nhất từ nhật ký trong app (số liệu của chính họ, để tham khảo). Có thể dùng khi trả lời; vẫn không chẩn đoán:
+${context}`;
+};
 // Appended only for English so the Vietnamese prompt (the one evaluated) stays unchanged.
 const foodLanguage = (lang) => (lang === 'en'
   ? '\n- Language override: write every `name` and the `notes` sentence in English (e.g. "White rice", "Beef pho", "Fried egg"), not Vietnamese.'
@@ -212,8 +228,8 @@ async function postJson(fetchImpl, url, headers, body) {
 }
 
 /** Chat completion. Returns { answer } or { error, status? }. */
-export async function chatWithProvider({ provider, messages, fetchImpl = fetch, lang = 'vi' }) {
-  const instructions = chatInstructions(lang);
+export async function chatWithProvider({ provider, messages, fetchImpl = fetch, lang = 'vi', context = '' }) {
+  const instructions = chatInstructions(lang) + contextBlock(lang, context);
   if (provider.name === 'gemini') {
     const r = await postJson(fetchImpl, geminiUrl(provider.model), { 'x-goog-api-key': provider.apiKey }, {
       systemInstruction: { parts: [{ text: instructions }] },
@@ -332,8 +348,10 @@ export function createServer({
         const body = await readBody(req, 16_384);
         if (!validMessages(body?.messages)) return send(res, 400, { error: 'Nội dung hội thoại không hợp lệ.', code: 'bad_request' });
         const lang = langOf(body.lang);
+        const context = body.context ?? '';
+        if (typeof context !== 'string' || context.length > MAX_CONTEXT) return send(res, 400, { error: 'Tóm tắt số liệu không hợp lệ.', code: 'bad_request' });
         if (!provider) return send(res, 200, { answer: lang === 'en' ? '[MOCK] This is a sample answer, not from AI.' : '[GIẢ LẬP] Đây là câu trả lời mẫu, không phải từ AI.' });
-        const result = await withFallback(provider, (p) => chatWithProvider({ provider: p, messages: body.messages, fetchImpl, lang }));
+        const result = await withFallback(provider, (p) => chatWithProvider({ provider: p, messages: body.messages, fetchImpl, lang, context }));
         if (result.error) return send(res, 502, { error: result.status ? upstreamError(result.status) : result.error, code: result.status ? upstreamCode(result.status) : 'bad_output' });
         return send(res, 200, { answer: result.answer, model: result.model });
       }
