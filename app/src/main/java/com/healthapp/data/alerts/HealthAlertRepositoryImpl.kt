@@ -50,7 +50,8 @@ class HealthAlertRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val session: AccountSession,
     private val profiles: ProfileRepository,
-    private val vitals: VitalRepository
+    private val vitals: VitalRepository,
+    private val emergency: com.healthapp.domain.repository.EmergencyRepository
 ) : HealthAlertRepository {
 
     /** Gson-friendly copy of a [VitalAlert] (kept by R8). */
@@ -97,7 +98,16 @@ class HealthAlertRepositoryImpl @Inject constructor(
         if (due.isEmpty()) return@withLock due
         record(due)
         // Old readings (e.g. a sync after hours offline) are listed in the app, not pushed as if happening now.
-        if (notify) due.filter { simulated || VitalAlerts.isFresh(it, now) }.forEach { post(it) }
+        if (notify) {
+            val toPost = due.filter { simulated || VitalAlerts.isFresh(it, now) }
+            // Urgent alerts offer to dial 115 and the emergency contact (the dialer opens; the user presses call).
+            val contact = if (toPost.none { it.level == AlertLevel.URGENT }) null else runCatching {
+                emergency.getEmergency(accountId).let { e ->
+                    com.healthapp.domain.usecase.EmergencyPhone.dialNumber(e.contactPhone)?.let { n -> e.contactName.ifBlank { e.contactPhone } to n }
+                }
+            }.getOrNull()
+            toPost.forEach { post(it, contact) }
+        }
         due
     }
 
@@ -127,7 +137,7 @@ class HealthAlertRepositoryImpl @Inject constructor(
             .filter { it.secondaryValue != null }
             .map { BpReading(it.recordedAt, it.value.toInt(), it.secondaryValue!!.toInt()) }
 
-    private fun post(alert: VitalAlert) {
+    private fun post(alert: VitalAlert, contact: Pair<String, String>?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -151,6 +161,12 @@ class HealthAlertRepositoryImpl @Inject constructor(
             .setAutoCancel(true)
             .setPriority(if (alert.level == AlertLevel.URGENT) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH)
             .setSubText(res.getString(R.string.alert_not_diagnosis))
+            .apply {
+                if (alert.level == AlertLevel.URGENT) {
+                    addAction(0, res.getString(R.string.emergency_call_115), dial(id * 10 + 1, "115"))
+                    contact?.let { (name, number) -> addAction(0, res.getString(R.string.emergency_call_contact, name), dial(id * 10 + 2, number)) }
+                }
+            }
             // Health readings stay off the lock screen: there it only says that an alert arrived.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(
@@ -163,6 +179,12 @@ class HealthAlertRepositoryImpl @Inject constructor(
             .build()
         NotificationManagerCompat.from(context).notify(id, notification)
     }
+
+    private fun dial(requestCode: Int, number: String): PendingIntent = PendingIntent.getActivity(
+        context, requestCode,
+        Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
 
     private fun loadRecent(): List<VitalAlert> = runCatching {
         // An array type, not a TypeToken: R8 strips the generic signature of anonymous TypeToken subclasses.

@@ -843,4 +843,24 @@
     <string name="glucose_level_normal">Bình thường</string>
     <string name="glucose_level_elevated">Hơi cao</string>
     <string name="glucose_level_high">Cao</string>
+    <string name="emergency_title">Thẻ y tế khẩn cấp</string>
+    <string name="emergency_sub">Cho người cấp cứu xem khi bạn cần giúp. Chỉ lưu trên điện thoại này, không gửi đi đâu.</string>
+    <string name="emergency_link_sub">Gọi 115 hoặc người thân, xem nhóm máu, dị ứng, thuốc</string>
+    <string name="emergency_call_115">Gọi 115 (cấp cứu)</string>
+    <string name="emergency_call_contact">Gọi %1$s</string>
+    <string name="emergency_card_title">Thông tin y tế</string>
+    <string name="emergency_not_set">Chưa nhập</string>
+    <string name="emergency_blood_type">Nhóm máu</string>
+    <string name="emergency_blood_hint">VD: O+</string>
+    <string name="emergency_allergies">Dị ứng</string>
+    <string name="emergency_allergies_hint">VD: penicillin, hải sản</string>
+    <string name="emergency_conditions">Bệnh nền</string>
+    <string name="emergency_conditions_hint">VD: tăng huyết áp, tiểu đường type 2</string>
+    <string name="emergency_medications">Thuốc đang dùng</string>
+    <string name="emergency_contact">Người liên hệ khẩn cấp</string>
+    <string name="emergency_contact_name">Tên người liên hệ</string>
+    <string name="emergency_contact_phone">Số điện thoại</string>
+    <string name="emergency_edit">Sửa thông tin</string>
+    <string name="emergency_save">Lưu thẻ</string>
+    <string name="err_emergency_phone">Số điện thoại chỉ gồm chữ số (có thể có +, dấu cách), từ 3 đến 15 số.</string>
 </resources>

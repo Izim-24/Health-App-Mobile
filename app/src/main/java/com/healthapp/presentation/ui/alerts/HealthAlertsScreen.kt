@@ -1,5 +1,9 @@
 package com.healthapp.presentation.ui.alerts
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.rounded.MedicalInformation
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -47,6 +51,18 @@ fun HealthAlertsScreen(navController: NavController, viewModel: HealthAlertsView
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // What to do when it is serious: the emergency card with one-tap dialling.
+            com.healthapp.presentation.ui.components.AppCard(Modifier.fillMaxWidth(), onClick = { navController.navigate("emergency") },
+                color = HealthPalette.Coral.soft) {
+                Row(Modifier.padding(14.dp).heightIn(min = 48.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    com.healthapp.presentation.ui.components.IconBadge(androidx.compose.material.icons.Icons.Rounded.MedicalInformation, HealthPalette.Coral, size = 36.dp)
+                    Spacer(Modifier.padding(start = 12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.emergency_title), style = MaterialTheme.typography.titleSmall, color = HealthPalette.Ink)
+                        Text(stringResource(R.string.emergency_link_sub), style = MaterialTheme.typography.bodySmall, color = HealthPalette.Muted)
+                    }
+                }
+            }
             if (alerts.isEmpty()) {
                 EmptyState(Illustration.READINGS, stringResource(R.string.alerts_empty_title), stringResource(R.string.alerts_empty_msg))
             } else {

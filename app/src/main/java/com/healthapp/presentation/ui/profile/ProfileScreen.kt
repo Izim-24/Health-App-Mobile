@@ -1,5 +1,6 @@
 package com.healthapp.presentation.ui.profile
 
+import androidx.compose.material.icons.filled.MedicalInformation
 import com.healthapp.presentation.ui.text.*
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
@@ -141,6 +142,7 @@ fun ProfileScreen(navController: NavController, viewModel: ProfileViewModel = hi
         }
         SectionHeader(stringResource(R.string.section_tools), modifier = Modifier.padding(top = 18.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LinkRow(Icons.Default.MedicalInformation, HealthPalette.Coral, stringResource(R.string.emergency_title)) { navController.navigate("emergency") }
             LinkRow(Icons.Default.Assessment, HealthPalette.Indigo, stringResource(R.string.link_reports)) { navController.navigate("reports") }
             LinkRow(Icons.Default.LocalDrink, HealthPalette.Sky, stringResource(R.string.link_water)) { navController.navigate("water") }
             LinkRow(Icons.Default.Medication, HealthPalette.Indigo, stringResource(R.string.link_meds)) { navController.navigate("medications") }

@@ -864,4 +864,24 @@
     <string name="glucose_level_normal">Normal</string>
     <string name="glucose_level_elevated">Slightly high</string>
     <string name="glucose_level_high">High</string>
+    <string name="emergency_title">Emergency card</string>
+    <string name="emergency_sub">Show this to first responders when you need help. Stored only on this phone, never sent anywhere.</string>
+    <string name="emergency_link_sub">Call 115 or your contact; blood type, allergies, medicines</string>
+    <string name="emergency_call_115">Call 115 (ambulance)</string>
+    <string name="emergency_call_contact">Call %1$s</string>
+    <string name="emergency_card_title">Medical information</string>
+    <string name="emergency_not_set">Not set</string>
+    <string name="emergency_blood_type">Blood type</string>
+    <string name="emergency_blood_hint">e.g. O+</string>
+    <string name="emergency_allergies">Allergies</string>
+    <string name="emergency_allergies_hint">e.g. penicillin, shellfish</string>
+    <string name="emergency_conditions">Medical conditions</string>
+    <string name="emergency_conditions_hint">e.g. high blood pressure, type 2 diabetes</string>
+    <string name="emergency_medications">Current medicines</string>
+    <string name="emergency_contact">Emergency contact</string>
+    <string name="emergency_contact_name">Contact name</string>
+    <string name="emergency_contact_phone">Phone number</string>
+    <string name="emergency_edit">Edit</string>
+    <string name="emergency_save">Save card</string>
+    <string name="err_emergency_phone">Phone numbers use digits only (+ and spaces allowed), 3 to 15 digits.</string>
 </resources>
