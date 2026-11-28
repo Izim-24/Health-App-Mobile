@@ -813,4 +813,45 @@
     <string name="filter_all">All</string>
     <string name="show_more">Show more</string>
     <string name="sim_notifications_off">Notifications are off, so alerts only show in the app. Tap to turn them on in Settings.</string>
+    <string name="report_health_title">Health readings</string>
+    <string name="report_health_none">No readings in this period</string>
+    <string name="report_bp_avg">Average blood pressure</string>
+    <string name="report_bp_max">Highest</string>
+    <string name="report_bp_value">%1$d/%2$d mmHg</string>
+    <string name="report_bp_high">High readings (≥ 140/90)</string>
+    <string name="report_count_of">%1$d / %2$d</string>
+    <string name="report_hr_avg">Average heart rate (low–high)</string>
+    <string name="report_hr_value">%1$d bpm (%2$d–%3$d)</string>
+    <string name="report_glucose_avg">Average glucose</string>
+    <string name="report_glucose_value">%1$d mg/dL</string>
+    <string name="report_glucose_flags">High / low readings</string>
+    <string name="report_body_title">Weight &amp; sleep</string>
+    <string name="report_body_sub">Change over the period</string>
+    <string name="report_body_none">No weight or sleep data</string>
+    <string name="report_weight_single">%1$s kg</string>
+    <string name="report_weight_change">%1$s → %2$s kg (%3$s)</string>
+    <string name="report_sleep_avg">Average sleep</string>
+    <string name="report_sleep_value">%1$s · %2$s</string>
+    <string name="report_mood_title">Mood</string>
+    <string name="report_mood_none">No mood check-ins in this period</string>
+    <string name="report_mood_top">Most common</string>
+    <string name="report_stress_avg">Average stress</string>
+    <string name="report_stress_value">%1$s/10</string>
+    <string name="report_meds_title">Medications</string>
+    <string name="report_meds_sub">Taken as scheduled</string>
+    <string name="report_meds_none">No doses scheduled in this period</string>
+    <string name="report_meds_taken">Doses taken</string>
+    <string name="report_meds_value">%1$d/%2$d (%3$d%%)</string>
+    <plurals name="report_readings">
+        <item quantity="one">%1$d reading</item>
+        <item quantity="other">%1$d readings</item>
+    </plurals>
+    <plurals name="report_nights">
+        <item quantity="one">%1$d night</item>
+        <item quantity="other">%1$d nights</item>
+    </plurals>
+    <plurals name="report_checkins">
+        <item quantity="one">%1$d day checked in</item>
+        <item quantity="other">%1$d days checked in</item>
+    </plurals>
 </resources>

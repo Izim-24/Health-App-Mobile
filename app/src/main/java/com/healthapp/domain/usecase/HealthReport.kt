@@ -31,6 +31,13 @@ data class HealthSummary(
 
 /** Summarises the readings that fall in [start]..[end] (whole days, both inclusive) for reports and the AI chat. */
 object HealthReport {
+    /** Days that have steps; a day with only an imported workout (0 steps) is not a step day. */
+    fun stepDays(dailyTotals: Collection<Int>): Int = dailyTotals.count { it > 0 }
+
+    /** Average steps over [stepDays], 0 when there are none. */
+    fun averageSteps(dailyTotals: Collection<Int>): Int =
+        dailyTotals.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()?.roundToInt() ?: 0
+
     fun summarize(
         vitals: List<VitalMeasurement>, weights: List<WeightRecord>, sleeps: List<SleepRecord>,
         moods: List<MoodEntry>, adherence: Adherence?, start: LocalDate, end: LocalDate
@@ -56,8 +63,10 @@ object HealthReport {
         }
         val weight = weights.filter { inPeriod(it.recordedAt.toLocalDate()) }.sortedBy { it.recordedAt }.takeIf { it.isNotEmpty() }
             ?.let { WeightChange(it.first().weight, it.last().weight, it.size) }
-        val sleep = sleeps.filter { s -> runCatching { LocalDate.parse(s.date) }.getOrNull()?.let(::inPeriod) == true }.takeIf { it.isNotEmpty() }
-            ?.let { SleepStats(it.size, it.map { s -> s.durationMinutes }.average().roundToInt()) }
+        // One night per date (the longest record): a night logged by hand and imported from a watch counts once.
+        val sleep = sleeps.filter { s -> runCatching { LocalDate.parse(s.date) }.getOrNull()?.let(::inPeriod) == true }
+            .groupBy { it.date }.values.map { night -> night.maxOf { it.durationMinutes } }.takeIf { it.isNotEmpty() }
+            ?.let { SleepStats(it.size, it.average().roundToInt()) }
         val mood = moods.filter { inPeriod(it.date) }.takeIf { it.isNotEmpty() }?.let { m ->
             val counts = m.groupingBy { it.mood }.eachCount()
             val best = counts.values.max()

@@ -41,7 +41,15 @@ class ReportPdfRepositoryImpl @Inject constructor(
             fun grouped(n: Int) = String.format(locale, "%,d", n)
             fun avgDays(n: Int) = res.getQuantityString(R.plurals.avg_over_days, n, n)
 
-            val sections = listOf(
+            val health = com.healthapp.core.HealthReportText.sections(report.health, res).map { s ->
+                Section(when (s.kind) {
+                    com.healthapp.core.HealthReportText.Kind.READINGS -> CORAL
+                    com.healthapp.core.HealthReportText.Kind.BODY -> VIOLET
+                    com.healthapp.core.HealthReportText.Kind.MOOD -> PINK
+                    com.healthapp.core.HealthReportText.Kind.MEDS -> INDIGO
+                }, s.title, s.subtitle, s.rows)
+            }
+            val sections = health + listOf(
                 Section(ORANGE, res.getString(R.string.section_nutrition),
                     if (report.nutritionDays == 0) res.getString(R.string.no_meals_period) else avgDays(report.nutritionDays),
                     if (report.nutritionDays == 0) emptyList() else listOf(
@@ -78,9 +86,7 @@ class ReportPdfRepositoryImpl @Inject constructor(
 
             val doc = PdfDocument()
             try {
-                val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, 1).create())
-                draw(page.canvas, res.getString(R.string.link_reports), range, generated, sections, res.getString(R.string.pdf_disclaimer))
-                doc.finishPage(page)
+                draw(doc, res.getString(R.string.link_reports), range, generated, sections, res.getString(R.string.pdf_disclaimer))
 
                 val dir = File(context.cacheDir, "reports").apply { mkdirs() }
                 dir.listFiles()?.forEach { it.delete() } // keep only the latest report on disk
@@ -94,7 +100,11 @@ class ReportPdfRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun draw(c: Canvas, title: String, range: String, generated: String, sections: List<Section>, disclaimer: String) {
+    /** Header on the first page; a section that doesn't fit above the footer starts a new page. */
+    private fun draw(doc: PdfDocument, title: String, range: String, generated: String, sections: List<Section>, disclaimer: String) {
+        var pageNo = 1
+        var page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNo).create())
+        var c: Canvas = page.canvas
         val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         fun text(size: Float, color: Int, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size; this.color = color
@@ -109,11 +119,18 @@ class ReportPdfRepositoryImpl @Inject constructor(
         c.drawText(generated, MARGIN, 97f, text(10f, 0xFFD6DAFF.toInt()))
 
         var y = 140f
+        val bottom = PAGE_H - FOOTER_H
         val label = text(12f, MUTED)
         val value = text(12f, INK, bold = true)
         val line = Paint().apply { color = LINE; strokeWidth = 0.8f }
         for (s in sections) {
             val height = 52f + s.rows.size * ROW_H + 12f
+            if (y + height > bottom) {
+                doc.finishPage(page)
+                page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, ++pageNo).create())
+                c = page.canvas
+                y = MARGIN
+            }
             fill.color = SURFACE
             c.drawRoundRect(RectF(MARGIN, y, PAGE_W - MARGIN, y + height), 10f, 10f, fill)
             fill.color = s.accent
@@ -139,6 +156,7 @@ class ReportPdfRepositoryImpl @Inject constructor(
         c.translate(MARGIN, PAGE_H - 40f - layout.height)
         layout.draw(c)
         c.restore()
+        doc.finishPage(page)
     }
 
     private companion object {
@@ -147,12 +165,15 @@ class ReportPdfRepositoryImpl @Inject constructor(
         const val PAGE_H = 842
         const val MARGIN = 40f
         const val ROW_H = 28f
+        /** Room kept free at the bottom of every page for the disclaimer. */
+        const val FOOTER_H = 110f
         // Print colours (always light), matching the app's HealthPalette accents.
         val INDIGO = 0xFF4F46E5.toInt()
         val ORANGE = 0xFFF97316.toInt()
         val CORAL = 0xFFF43F5E.toInt()
         val SKY = 0xFF0EA5E9.toInt()
         val VIOLET = 0xFF8B5CF6.toInt()
+        val PINK = 0xFFEC4899.toInt()
         val INK = 0xFF111827.toInt()
         val MUTED = 0xFF6B7280.toInt()
         val LINE = 0xFFE5E7EB.toInt()

@@ -795,4 +795,42 @@
     <string name="filter_all">Tất cả</string>
     <string name="show_more">Xem thêm</string>
     <string name="sim_notifications_off">Thông báo đang tắt nên cảnh báo chỉ hiện trong app. Chạm để bật trong Cài đặt.</string>
+    <string name="report_health_title">Chỉ số sức khỏe</string>
+    <string name="report_health_none">Không có số đo nào trong kỳ này</string>
+    <string name="report_bp_avg">Huyết áp trung bình</string>
+    <string name="report_bp_max">Cao nhất</string>
+    <string name="report_bp_value">%1$d/%2$d mmHg</string>
+    <string name="report_bp_high">Lần đo cao (≥ 140/90)</string>
+    <string name="report_count_of">%1$d / %2$d</string>
+    <string name="report_hr_avg">Nhịp tim trung bình (thấp–cao)</string>
+    <string name="report_hr_value">%1$d bpm (%2$d–%3$d)</string>
+    <string name="report_glucose_avg">Đường huyết trung bình</string>
+    <string name="report_glucose_value">%1$d mg/dL</string>
+    <string name="report_glucose_flags">Lần cao / lần thấp</string>
+    <string name="report_body_title">Cân nặng &amp; giấc ngủ</string>
+    <string name="report_body_sub">Thay đổi trong kỳ</string>
+    <string name="report_body_none">Không có dữ liệu cân nặng hay giấc ngủ</string>
+    <string name="report_weight_single">%1$s kg</string>
+    <string name="report_weight_change">%1$s → %2$s kg (%3$s)</string>
+    <string name="report_sleep_avg">Giấc ngủ trung bình</string>
+    <string name="report_sleep_value">%1$s · %2$s</string>
+    <string name="report_mood_title">Tâm trạng</string>
+    <string name="report_mood_none">Chưa ghi tâm trạng trong kỳ này</string>
+    <string name="report_mood_top">Thường gặp nhất</string>
+    <string name="report_stress_avg">Căng thẳng trung bình</string>
+    <string name="report_stress_value">%1$s/10</string>
+    <string name="report_meds_title">Thuốc</string>
+    <string name="report_meds_sub">Uống đúng lịch</string>
+    <string name="report_meds_none">Không có liều thuốc nào theo lịch trong kỳ này</string>
+    <string name="report_meds_taken">Liều đã uống</string>
+    <string name="report_meds_value">%1$d/%2$d (%3$d%%)</string>
+    <plurals name="report_readings">
+        <item quantity="other">%1$d lần đo</item>
+    </plurals>
+    <plurals name="report_nights">
+        <item quantity="other">%1$d đêm</item>
+    </plurals>
+    <plurals name="report_checkins">
+        <item quantity="other">%1$d ngày có ghi</item>
+    </plurals>
 </resources>

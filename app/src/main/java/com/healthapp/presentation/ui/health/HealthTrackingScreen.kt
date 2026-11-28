@@ -169,6 +169,7 @@ fun HealthTrackingScreen(navController: NavController, viewModel: HealthTracking
             TrendMetric.GLUCOSE -> state.vitals.filter { it.type == VitalType.GLUCOSE }.map { TrendPoint(it.recordedAt.toLocalDate(), it.value.toFloat()) }
             TrendMetric.SLEEP -> state.sleeps.map { TrendPoint(LocalDate.parse(it.date), it.durationMinutes / 60f) }
             TrendMetric.STEPS -> state.activities.groupBy { LocalDate.parse(it.date) }.map { (date, activities) -> TrendPoint(date, activities.sumOf { it.steps }.toFloat()) }
+                .filter { it.value > 0 }   // a day with only a workout has no step count
         }.filter { it.date >= firstDate && it.date <= LocalDate.now() }.sortedBy { it.date }
         TrendChart(trendMetric, trendPoints)
 

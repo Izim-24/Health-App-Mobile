@@ -42,7 +42,9 @@ data class PeriodReport(
     val waterDays: Int = 0,
     val avgWaterMl: Int = 0,
     val completedHabits: Int = 0,
-    val activeHabits: Int = 0
+    val activeHabits: Int = 0,
+    /** Readings, body, mood and medication part of the period. */
+    val health: com.healthapp.domain.usecase.HealthSummary = com.healthapp.domain.usecase.HealthSummary()
 )
 
 /** One daily mood check-in (one per date). */

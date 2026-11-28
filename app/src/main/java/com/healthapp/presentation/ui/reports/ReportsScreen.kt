@@ -1,5 +1,9 @@
 package com.healthapp.presentation.ui.reports
 
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.ui.res.pluralStringResource
 import com.healthapp.presentation.ui.text.*
 import androidx.compose.ui.semantics.Role
@@ -84,6 +88,17 @@ fun ReportsScreen(navController: NavController, viewModel: ReportsViewModel = hi
                 state.loading -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = HealthPalette.Indigo.strong)
                 state.error != null -> Text(state.error!!.resolve(), color = MaterialTheme.colorScheme.error)
                 else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Health first: it is what a doctor asks about.
+                    val res = androidx.compose.ui.platform.LocalContext.current.resources
+                    com.healthapp.core.HealthReportText.sections(state.health, res).forEach { s ->
+                        val (icon, accent) = when (s.kind) {
+                            com.healthapp.core.HealthReportText.Kind.READINGS -> Icons.Rounded.MonitorHeart to HealthPalette.Coral
+                            com.healthapp.core.HealthReportText.Kind.BODY -> Icons.Rounded.Bedtime to HealthPalette.Violet
+                            com.healthapp.core.HealthReportText.Kind.MOOD -> Icons.Rounded.SelfImprovement to HealthPalette.Pink
+                            com.healthapp.core.HealthReportText.Kind.MEDS -> Icons.Rounded.Medication to HealthPalette.Indigo
+                        }
+                        ReportCard(icon, accent, s.title, s.subtitle) { s.rows.forEach { (l, v) -> ReportItem(l, v) } }
+                    }
                     ReportCard(Icons.Rounded.LocalFireDepartment, HealthPalette.Orange, stringResource(R.string.section_nutrition),
                         if (state.nutritionDays == 0) stringResource(R.string.no_meals_period) else pluralStringResource(R.plurals.avg_over_days, state.nutritionDays, state.nutritionDays)) {
                         if (state.nutritionDays > 0) {

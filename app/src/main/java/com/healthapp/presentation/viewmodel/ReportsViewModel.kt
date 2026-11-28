@@ -35,6 +35,7 @@ data class ReportsUiState(
     val avgWaterMl: Int = 0,
     val completedHabits: Int = 0,
     val activeHabits: Int = 0,
+    val health: com.healthapp.domain.usecase.HealthSummary = com.healthapp.domain.usecase.HealthSummary(),
     val error: UiText? = null,
     /** The period's numbers, kept for the PDF export. */
     val report: com.healthapp.domain.model.PeriodReport? = null,
@@ -74,7 +75,7 @@ class ReportsViewModel @Inject constructor(
                     activityDays = r.activityDays, avgSteps = r.avgSteps,
                     totalExerciseMinutes = r.totalExerciseMinutes, totalCaloriesBurned = r.totalCaloriesBurned,
                     waterDays = r.waterDays, avgWaterMl = r.avgWaterMl,
-                    completedHabits = r.completedHabits, activeHabits = r.activeHabits, report = r
+                    completedHabits = r.completedHabits, activeHabits = r.activeHabits, health = r.health, report = r
                 )
             }.onSuccess { if (mutable.value.period == period) mutable.value = it }
                 .onFailure { mutable.value = mutable.value.copy(loading = false, error = it.message?.let(UiText::Raw) ?: UiText.Res(R.string.err_load_report)) }

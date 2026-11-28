@@ -93,4 +93,18 @@ class HealthReportTest {
         assertEquals(Adherence(5, 6), summarize(adherence = Adherence(5, 6)).meds)
         assertNull(summarize(adherence = Adherence(0, 0)).meds)
     }
+
+    @Test fun averageSteps_ignoresWorkoutOnlyDays() {
+        // A day with only a gym session imported has 0 steps; it must not pull the average down.
+        assertEquals(7000, HealthReport.averageSteps(listOf(0, 8000, 6000)))
+        assertEquals(2, HealthReport.stepDays(listOf(0, 8000, 6000)))
+        assertEquals(0, HealthReport.averageSteps(listOf(0, 0)))
+        assertEquals(0, HealthReport.averageSteps(emptyList()))
+    }
+
+    @Test fun sleep_oneNightPerDate_longestRecordWins() {
+        // The same night logged by hand and imported from a watch must count once.
+        val twice = listOf(sleep(24, 420), sleep(24, 400).copy(id = "dup"), sleep(25, 480))
+        assertEquals(SleepStats(2, 450), summarize(sleeps = twice).sleep)
+    }
 }
