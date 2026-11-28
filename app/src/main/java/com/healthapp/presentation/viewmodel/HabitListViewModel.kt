@@ -22,7 +22,10 @@ data class HabitListUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val habits: List<Habit> = emptyList(),
-    val date: String = LocalDateTime.now().toLocalDate().toString()
+    val date: String = LocalDateTime.now().toLocalDate().toString(),
+    /** Month shown in the calendar card and its days. */
+    val month: java.time.YearMonth = java.time.YearMonth.now(),
+    val monthCells: List<com.healthapp.domain.usecase.DayCell> = emptyList()
 )
 
 @HiltViewModel
@@ -34,6 +37,7 @@ class HabitListViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HabitListUiState())
     val uiState: StateFlow<HabitListUiState> = _uiState.asStateFlow()
     private var habitsJob: Job? = null
+    private var histories: List<com.healthapp.domain.usecase.HabitHistory> = emptyList()
 
     init {
         loadHabits()
@@ -54,6 +58,14 @@ class HabitListViewModel @Inject constructor(
                             habits = habits.map { habit -> habit.copy(isCompletedToday = habit.id in completedIds) }
                         )
                     }
+                    histories = habits.filter { it.isEnabled }.map { habit ->
+                        com.healthapp.domain.usecase.HabitHistory(
+                            createdOn = habit.createdAt.toLocalDate(),
+                            completedOn = habitRepository.getCompletionDates(habit.id).getOrDefault(emptySet())
+                                .mapNotNull { d -> runCatching { java.time.LocalDate.parse(d) }.getOrNull() }.toSet()
+                        )
+                    }
+                    refreshMonth()
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // Reloading cancels the previous collector; that is not an error to show.
@@ -103,6 +115,18 @@ class HabitListViewModel @Inject constructor(
                 _uiState.update { it.copy(error = e.message) }
             }
         }
+    }
+
+    /** Moves the calendar by [delta] months; never past the current month. */
+    fun shiftMonth(delta: Long) {
+        val next = _uiState.value.month.plusMonths(delta)
+        if (next.isAfter(java.time.YearMonth.now())) return
+        _uiState.update { it.copy(month = next) }
+        refreshMonth()
+    }
+
+    private fun refreshMonth() {
+        _uiState.update { it.copy(monthCells = com.healthapp.domain.usecase.HabitCalendar.month(it.month, histories, java.time.LocalDate.now())) }
     }
 
     fun markHabitComplete(habitId: String, date: String) {

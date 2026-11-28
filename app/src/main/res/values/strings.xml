@@ -873,4 +873,10 @@
     <plurals name="copy_yesterday">
         <item quantity="other">Chép %1$d bữa của hôm qua</item>
     </plurals>
+    <string name="month_previous">Tháng trước</string>
+    <string name="month_next">Tháng sau</string>
+    <string name="month_all_done">Xong hết</string>
+    <string name="month_some_done">Một phần</string>
+    <string name="month_none_done">Chưa làm</string>
+    <string name="month_day_cd">Ngày %1$d/%2$d: %3$d/%4$d thói quen</string>
 </resources>

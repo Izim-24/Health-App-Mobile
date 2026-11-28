@@ -1,5 +1,13 @@
 package com.healthapp.presentation.ui.habits
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -148,6 +156,9 @@ fun HabitListScreen(navController: NavController, viewModel: HabitListViewModel 
                             onDelete = { habitToDelete = habit }
                         )
                     }
+                    item(key = "month") {
+                        HabitMonthCard(uiState.month, uiState.monthCells, onPrev = { viewModel.shiftMonth(-1) }, onNext = { viewModel.shiftMonth(1) })
+                    }
                 }
             }
         }
@@ -245,6 +256,79 @@ private fun HabitEditorDialog(habit: Habit?, onDismiss: () -> Unit, onSave: (Str
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
+}
+
+/** Month grid (Monday first): full colour = all habits done, light = some, grey = none; future days blank. */
+@Composable
+private fun HabitMonthCard(
+    month: java.time.YearMonth, cells: List<com.healthapp.domain.usecase.DayCell>, onPrev: () -> Unit, onNext: () -> Unit
+) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val title = month.atDay(1).format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        .replaceFirstChar { it.titlecase(locale) }
+    com.healthapp.presentation.ui.components.AppCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = HealthPalette.Ink, modifier = Modifier.weight(1f))
+                IconButton(onClick = onPrev) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.month_previous)) }
+                IconButton(onClick = onNext, enabled = month.isBefore(java.time.YearMonth.now())) {
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.month_next))
+                }
+            }
+            Row(Modifier.fillMaxWidth()) {
+                java.time.DayOfWeek.entries.forEach { dow ->
+                    Text(dow.getDisplayName(java.time.format.TextStyle.SHORT, locale), Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall, color = HealthPalette.Muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            val blanks = com.healthapp.domain.usecase.HabitCalendar.leadingBlanks(month)
+            val slots: List<com.healthapp.domain.usecase.DayCell?> = List(blanks) { null } + cells
+            slots.chunked(7).forEach { week ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    (0 until 7).forEach { i ->
+                        val cell = week.getOrNull(i)
+                        Box(Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
+                            if (cell != null) DayDot(cell)
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Legend(HealthPalette.Violet.strong, stringResource(R.string.month_all_done))
+                Legend(HealthPalette.Violet.strong.copy(alpha = 0.35f), stringResource(R.string.month_some_done))
+                Legend(HealthPalette.SurfaceAlt, stringResource(R.string.month_none_done))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayDot(cell: com.healthapp.domain.usecase.DayCell) {
+    val full = !cell.future && cell.possible > 0 && cell.done >= cell.possible
+    val some = !cell.future && cell.done in 1 until cell.possible
+    val bg = when {
+        cell.future || cell.possible == 0 -> Color.Transparent
+        full -> HealthPalette.Violet.strong
+        some -> HealthPalette.Violet.strong.copy(alpha = 0.35f)   // clearly between "all" and "none"
+        else -> HealthPalette.SurfaceAlt
+    }
+    val description = stringResource(R.string.month_day_cd, cell.date.dayOfMonth, cell.date.monthValue, cell.done, cell.possible)
+    Box(
+        Modifier.fillMaxSize().clip(CircleShape).background(bg).semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Text("${cell.date.dayOfMonth}", style = MaterialTheme.typography.labelMedium,
+            color = when { full -> Color.White; cell.future -> HealthPalette.Subtle; else -> HealthPalette.Ink })
+    }
+}
+
+@Composable
+private fun Legend(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(4.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = HealthPalette.Muted)
+    }
 }
 
 private fun formatAmount(value: Double): String = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()

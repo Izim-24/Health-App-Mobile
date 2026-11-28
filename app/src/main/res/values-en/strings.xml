@@ -895,4 +895,10 @@
         <item quantity="one">Copy yesterday\'s %1$d meal</item>
         <item quantity="other">Copy yesterday\'s %1$d meals</item>
     </plurals>
+    <string name="month_previous">Previous month</string>
+    <string name="month_next">Next month</string>
+    <string name="month_all_done">All done</string>
+    <string name="month_some_done">Some</string>
+    <string name="month_none_done">None</string>
+    <string name="month_day_cd">%2$d/%1$d: %3$d of %4$d habits</string>
 </resources>
