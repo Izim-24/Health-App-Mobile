@@ -854,4 +854,14 @@
         <item quantity="one">%1$d day checked in</item>
         <item quantity="other">%1$d days checked in</item>
     </plurals>
+    <string name="glucose_when">When was it measured?</string>
+    <string name="glucose_fasting">Fasting</string>
+    <string name="glucose_before_meal">Before a meal</string>
+    <string name="glucose_after_meal">2 h after a meal</string>
+    <string name="glucose_bedtime">Bedtime</string>
+    <string name="glucose_random">Any time</string>
+    <string name="glucose_level_low">Low</string>
+    <string name="glucose_level_normal">Normal</string>
+    <string name="glucose_level_elevated">Slightly high</string>
+    <string name="glucose_level_high">High</string>
 </resources>

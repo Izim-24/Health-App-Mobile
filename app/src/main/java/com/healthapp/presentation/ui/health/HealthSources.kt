@@ -43,3 +43,8 @@ fun vitalHistory(
     val matching = vitals.filter { type == null || it.type == type }.sortedByDescending { it.recordedAt }
     return VitalPage(matching.take(limit), matching.size > limit)
 }
+
+/** How a glucose reading compares with the thresholds for when it was taken; null for other vitals. */
+fun glucoseLevel(m: com.healthapp.domain.model.VitalMeasurement): com.healthapp.domain.usecase.GlucoseLevel? =
+    if (m.type != com.healthapp.domain.model.VitalType.GLUCOSE) null
+    else com.healthapp.domain.usecase.GlucoseCheck.level(com.healthapp.domain.usecase.GlucoseCheck.toMgDl(m.value, m.unit), m.context)

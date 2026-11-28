@@ -833,4 +833,14 @@
     <plurals name="report_checkins">
         <item quantity="other">%1$d ngày có ghi</item>
     </plurals>
+    <string name="glucose_when">Đo lúc nào?</string>
+    <string name="glucose_fasting">Lúc đói</string>
+    <string name="glucose_before_meal">Trước ăn</string>
+    <string name="glucose_after_meal">Sau ăn 2 giờ</string>
+    <string name="glucose_bedtime">Trước ngủ</string>
+    <string name="glucose_random">Bất kỳ</string>
+    <string name="glucose_level_low">Thấp</string>
+    <string name="glucose_level_normal">Bình thường</string>
+    <string name="glucose_level_elevated">Hơi cao</string>
+    <string name="glucose_level_high">Cao</string>
 </resources>

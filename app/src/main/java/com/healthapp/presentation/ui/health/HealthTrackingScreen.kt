@@ -1,5 +1,6 @@
 package com.healthapp.presentation.ui.health
 
+import com.healthapp.presentation.ui.text.labelRes
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.OutlinedButton
@@ -215,11 +216,11 @@ fun HealthTrackingScreen(navController: NavController, viewModel: HealthTracking
     }
 
     entry?.let { kind ->
-        HealthEntryDialog(kind, onDismiss = { entry = null }, onSave = { first, second, extra, at ->
+        HealthEntryDialog(kind, onDismiss = { entry = null }, onSave = { first, second, extra, at, glucoseContext ->
             when (kind) {
                 HealthEntryKind.HEART_RATE -> viewModel.addVital(VitalType.HEART_RATE, first.toDouble(), unit = "bpm", at = at)
                 HealthEntryKind.BLOOD_PRESSURE -> viewModel.addVital(VitalType.BLOOD_PRESSURE, first.toDouble(), second.toDouble(), "mmHg", at)
-                HealthEntryKind.GLUCOSE -> viewModel.addVital(VitalType.GLUCOSE, first.toDouble(), unit = extra, at = at)
+                HealthEntryKind.GLUCOSE -> viewModel.addVital(VitalType.GLUCOSE, first.toDouble(), unit = extra, at = at, context = glucoseContext)
                 HealthEntryKind.WEIGHT -> viewModel.addWeight(first.toDouble(), at)
                 HealthEntryKind.SLEEP -> viewModel.addSleep(first, second, extra.toIntOrNull())
                 HealthEntryKind.ACTIVITY -> viewModel.addSteps(first.toInt(), second.toInt())
@@ -404,6 +405,16 @@ private fun VitalHistoryRow(measurement: VitalMeasurement, onDelete: () -> Unit)
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.titleSmall, color = HealthPalette.Ink)
                 Text(sourceLabel(origin(measurement.id, measurement.source), measurement.recordedAt), style = MaterialTheme.typography.bodySmall, color = HealthPalette.Muted)
+                glucoseLevel(measurement)?.let { level ->
+                    val tone = when (level) {
+                        com.healthapp.domain.usecase.GlucoseLevel.NORMAL -> HealthPalette.Emerald
+                        com.healthapp.domain.usecase.GlucoseLevel.ELEVATED -> HealthPalette.Amber
+                        else -> HealthPalette.Coral
+                    }
+                    val ctx = measurement.context?.let { stringResource(it.labelRes()) }
+                    Text(listOfNotNull(ctx, stringResource(level.labelRes())).joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium, color = tone.strong)
+                }
             }
             Text(value, style = MaterialTheme.typography.titleSmall, color = accent.strong)
             IconButton(onClick = onDelete) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete_item, label), tint = HealthPalette.Subtle) }
@@ -412,7 +423,12 @@ private fun VitalHistoryRow(measurement: VitalMeasurement, onDelete: () -> Unit)
 }
 
 @Composable
-private fun HealthEntryDialog(kind: HealthEntryKind, onDismiss: () -> Unit, onSave: (String, String, String, LocalDateTime) -> Unit) {
+private fun HealthEntryDialog(
+    kind: HealthEntryKind, onDismiss: () -> Unit,
+    onSave: (String, String, String, LocalDateTime, com.healthapp.domain.model.GlucoseContext?) -> Unit
+) {
+    // The same glucose number means different things fasting and after a meal; default "random" (no assumption).
+    var glucoseContext by remember(kind) { mutableStateOf(com.healthapp.domain.model.GlucoseContext.RANDOM) }
     // Single readings can be logged for an earlier time (e.g. this morning's blood pressure); prefilled with now.
     val timed = kind == HealthEntryKind.HEART_RATE || kind == HealthEntryKind.BLOOD_PRESSURE || kind == HealthEntryKind.GLUCOSE || kind == HealthEntryKind.WEIGHT
     var daysAgo by remember(kind) { mutableIntStateOf(0) }
@@ -467,6 +483,13 @@ private fun HealthEntryDialog(kind: HealthEntryKind, onDismiss: () -> Unit, onSa
                         FilterChip(selected = unit == "mmol/L", onClick = { unit = "mmol/L" }, label = { Text("mmol/L") }, shape = CircleShape)
                         FilterChip(selected = unit == "mg/dL", onClick = { unit = "mg/dL" }, label = { Text("mg/dL") }, shape = CircleShape)
                     }
+                    Text(stringResource(R.string.glucose_when), style = MaterialTheme.typography.labelMedium, color = HealthPalette.Muted)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        com.healthapp.domain.model.GlucoseContext.entries.forEach { c ->
+                            FilterChip(selected = glucoseContext == c, onClick = { glucoseContext = c },
+                                label = { Text(stringResource(c.labelRes())) }, shape = CircleShape)
+                        }
+                    }
                 }
                 if (timed) {
                     Text(stringResource(R.string.measured_at), style = MaterialTheme.typography.labelMedium, color = HealthPalette.Muted)
@@ -495,7 +518,8 @@ private fun HealthEntryDialog(kind: HealthEntryKind, onDismiss: () -> Unit, onSa
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(first, second, if (kind == HealthEntryKind.GLUCOSE) unit else quality, measuredAt ?: LocalDateTime.now()) }, enabled = valid) { Text(stringResource(R.string.save_reading)) }
+            Button(onClick = { onSave(first, second, if (kind == HealthEntryKind.GLUCOSE) unit else quality, measuredAt ?: LocalDateTime.now(),
+                    glucoseContext.takeIf { kind == HealthEntryKind.GLUCOSE }) }, enabled = valid) { Text(stringResource(R.string.save_reading)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )

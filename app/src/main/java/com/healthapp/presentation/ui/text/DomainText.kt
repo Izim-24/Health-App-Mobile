@@ -210,3 +210,17 @@ fun alertValue(alert: com.healthapp.domain.usecase.VitalAlert): String =
     if (alert.kind.isBloodPressure()) stringResource(R.string.alert_value_bp, alert.value, alert.secondary ?: 0)
     else stringResource(R.string.bpm_value, alert.value)
 
+fun com.healthapp.domain.model.GlucoseContext.labelRes(): Int = when (this) {
+    com.healthapp.domain.model.GlucoseContext.FASTING -> R.string.glucose_fasting
+    com.healthapp.domain.model.GlucoseContext.BEFORE_MEAL -> R.string.glucose_before_meal
+    com.healthapp.domain.model.GlucoseContext.AFTER_MEAL -> R.string.glucose_after_meal
+    com.healthapp.domain.model.GlucoseContext.BEDTIME -> R.string.glucose_bedtime
+    com.healthapp.domain.model.GlucoseContext.RANDOM -> R.string.glucose_random
+}
+
+fun com.healthapp.domain.usecase.GlucoseLevel.labelRes(): Int = when (this) {
+    com.healthapp.domain.usecase.GlucoseLevel.LOW -> R.string.glucose_level_low
+    com.healthapp.domain.usecase.GlucoseLevel.NORMAL -> R.string.glucose_level_normal
+    com.healthapp.domain.usecase.GlucoseLevel.ELEVATED -> R.string.glucose_level_elevated
+    com.healthapp.domain.usecase.GlucoseLevel.HIGH -> R.string.glucose_level_high
+}
