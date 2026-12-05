@@ -235,9 +235,8 @@ class DashboardViewModel @Inject constructor(
         val today = now.toLocalDate()
         fun date(s: String) = runCatching { LocalDate.parse(s) }.getOrNull()
 
-        val sleep = sleepRepository.observeSleepRecords(accountId).first()
-            .mapNotNull { r -> date(r.date)?.let { it to r.durationMinutes } }
-            .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }
+        // One night per date: a night logged twice (by hand and from a watch) must not count as 14+ hours.
+        val sleep = com.healthapp.domain.usecase.SleepNights.byDate(sleepRepository.observeSleepRecords(accountId).first())
         val steps = activityRepository.observeActivities(accountId).first()
             .mapNotNull { r -> date(r.date)?.let { it to r.steps } }
             .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }

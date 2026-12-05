@@ -64,8 +64,7 @@ object HealthReport {
         val weight = weights.filter { inPeriod(it.recordedAt.toLocalDate()) }.sortedBy { it.recordedAt }.takeIf { it.isNotEmpty() }
             ?.let { WeightChange(it.first().weight, it.last().weight, it.size) }
         // One night per date (the longest record): a night logged by hand and imported from a watch counts once.
-        val sleep = sleeps.filter { s -> runCatching { LocalDate.parse(s.date) }.getOrNull()?.let(::inPeriod) == true }
-            .groupBy { it.date }.values.map { night -> night.maxOf { it.durationMinutes } }.takeIf { it.isNotEmpty() }
+        val sleep = SleepNights.byDate(sleeps).filterKeys(::inPeriod).values.takeIf { it.isNotEmpty() }
             ?.let { SleepStats(it.size, it.average().roundToInt()) }
         val mood = moods.filter { inPeriod(it.date) }.takeIf { it.isNotEmpty() }?.let { m ->
             val counts = m.groupingBy { it.mood }.eachCount()

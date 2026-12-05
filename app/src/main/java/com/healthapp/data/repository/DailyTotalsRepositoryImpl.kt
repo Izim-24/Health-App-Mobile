@@ -19,9 +19,8 @@ class DailyTotalsRepositoryImpl @Inject constructor(
     private fun parse(d: String) = runCatching { LocalDate.parse(d) }.getOrNull()
 
     override suspend fun sleepMinutesByDate(from: LocalDate, to: LocalDate): Map<LocalDate, Int> =
-        sleep.observeSleepRecords(session.getCurrentAccountId()).first()
-            .mapNotNull { r -> parse(r.date)?.takeIf { it.inRange(from, to) }?.let { it to r.durationMinutes } }
-            .groupBy({ it.first }, { it.second }).mapValues { it.value.max() }
+        com.healthapp.domain.usecase.SleepNights.byDate(sleep.observeSleepRecords(session.getCurrentAccountId()).first())
+            .filterKeys { it.inRange(from, to) }
 
     override suspend fun stepsByDate(from: LocalDate, to: LocalDate): Map<LocalDate, Int> =
         activity.observeActivities(session.getCurrentAccountId()).first()
